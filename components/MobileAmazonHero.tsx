@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, ChevronLeft, ChevronRight, Truck, ShieldCheck, CreditCard, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 
 interface MobileSlide {
   id: string;
@@ -181,24 +181,6 @@ export default function MobileAmazonHero() {
         </div>
       </div>
 
-      {/* 2. Flipkart-style Micro Trust Strip directly below Hero Carousel */}
-      <div className="mx-2.5 sm:mx-4 mt-1.5 p-2 bg-white rounded-xl border border-slate-200/80 shadow-2xs grid grid-cols-3 divide-x divide-slate-100 text-center">
-        <div className="flex flex-col items-center justify-center px-1">
-          <Truck className="w-3.5 h-3.5 text-[#0097F3] mb-0.5" />
-          <span className="text-[10px] font-bold text-slate-800 leading-tight">Trivandrum Store</span>
-          <span className="text-[8px] text-slate-400">Showroom Dispatch</span>
-        </div>
-        <div className="flex flex-col items-center justify-center px-1">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 mb-0.5" />
-          <span className="text-[10px] font-bold text-slate-800 leading-tight">Brand Warranty</span>
-          <span className="text-[8px] text-slate-400">100% Genuine</span>
-        </div>
-        <div className="flex flex-col items-center justify-center px-1">
-          <CreditCard className="w-3.5 h-3.5 text-amber-600 mb-0.5" />
-          <span className="text-[10px] font-bold text-slate-800 leading-tight">0% No Cost EMI</span>
-          <span className="text-[8px] text-slate-400">Instant Approval</span>
-        </div>
-      </div>
     </div>
   );
 }

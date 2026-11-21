@@ -76,6 +76,22 @@ export default function AccountClient() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
 
+  // Check tab query parameter (e.g. /account?tab=addresses or /account?tab=orders)
+  useEffect(() => {
+    const checkTab = () => {
+      if (typeof window !== 'undefined') {
+        const searchParams = new URLSearchParams(window.location.search);
+        const tabParam = searchParams.get('tab');
+        if (tabParam && ['orders', 'profile', 'addresses', 'coupons', 'support'].includes(tabParam)) {
+          setActiveTab(tabParam as any);
+        }
+      }
+    };
+    checkTab();
+    window.addEventListener('popstate', checkTab);
+    return () => window.removeEventListener('popstate', checkTab);
+  }, []);
+
   // Profile Form State
   const [profileName, setProfileName] = useState(user?.name || '');
   const [profilePhone, setProfilePhone] = useState(user?.phone || '');

@@ -1,7 +1,10 @@
-import { Product, Category, Brand, Order, Coupon } from '@/types';
+import { Product, Category, Brand, Order, Coupon, StoreSettings } from '@/types';
 import { SAMPLE_PRODUCTS, SAMPLE_CATEGORIES, SAMPLE_BRANDS, SAMPLE_COUPONS } from './data/sample-data';
 
-const API_BASE = (typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_API_URL) || '/api';
+export const API_BASE =
+  typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    ? '/api'
+    : (typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_API_URL) || '/api';
 
 // Circuit breaker & in-memory cache for fast page loads
 interface CacheEntry<T> {
@@ -178,4 +181,72 @@ export async function fetchOrderById(id: string): Promise<Order | null> {
 
 export async function fetchOrders(): Promise<Order[]> {
   return fetchWithFallback(`${API_BASE}/orders`, () => []);
+}
+
+export const DEFAULT_STORE_SETTINGS: StoreSettings = {
+  deliveryCharge: 0,
+  freeDeliveryThreshold: 0,
+  handlingCharge: 0,
+  expressDeliveryCharge: 0,
+  taxRate: 0,
+  minOrderValue: 0,
+  enableCod: true,
+  codExtraCharge: 0,
+  deliveryNotice: 'Careful doorstep delivery & unboxing across Kerala (Pangode & Kallara Showrooms)',
+};
+
+export async function fetchStoreSettings(): Promise<StoreSettings> {
+  // Check local cache first so user-configured charges never flicker
+  if (typeof window !== 'undefined') {
+    try {
+      const local = localStorage.getItem('kochuvila_store_settings');
+      if (local) {
+        const parsed = JSON.parse(local);
+        if (parsed && typeof parsed.deliveryCharge === 'number') {
+          // Refresh in background
+          fetch(`${API_BASE}/settings`, { cache: 'no-store' })
+            .then((r) => r.json())
+            .then((d) => {
+              if (d?.settings) {
+                localStorage.setItem('kochuvila_store_settings', JSON.stringify(d.settings));
+              }
+            })
+            .catch(() => {});
+          return parsed;
+        }
+      }
+    } catch {}
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/settings`, {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.settings) {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('kochuvila_store_settings', JSON.stringify(data.settings));
+        }
+        return data.settings;
+      }
+    }
+  } catch (err) {
+    console.warn('Could not fetch store settings, using fallback:', err);
+  }
+  return DEFAULT_STORE_SETTINGS;
+}
+
+export async function updateStoreSettings(settings: Partial<StoreSettings>): Promise<StoreSettings> {
+  const res = await fetch(`${API_BASE}/settings`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(settings),
+  });
+  const data = await res.json();
+  if (data?.settings) {
+    return data.settings;
+  }
+  throw new Error(data?.error || 'Failed to update store settings');
 }

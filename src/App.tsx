@@ -59,6 +59,8 @@ export default function App() {
           <Route path="/track-order" element={<TrackOrderPage />} />
 
           {/* Account & Auth */}
+          <Route path="/orders" element={<AccountPage />} />
+          <Route path="/my-orders" element={<AccountPage />} />
           <Route path="/account/*" element={<AccountPage />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/login" element={<LoginPage />} />

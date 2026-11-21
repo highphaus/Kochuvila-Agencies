@@ -2,13 +2,18 @@
 
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import { CartItem, Product, Coupon } from '@/types';
+import { CartItem, Product, Coupon, StoreSettings } from '@/types';
+import { fetchStoreSettings } from '@/lib/api';
 
 interface CartState {
   items: CartItem[];
   savedItems: CartItem[];
   coupon: Coupon | null;
   couponDiscount: number;
+  deliveryCharge: number;
+  freeDeliveryThreshold: number;
+  handlingCharge: number;
+  deliveryNotice: string;
   addItem: (product: Product, quantity?: number) => void;
   removeItem: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
@@ -18,10 +23,13 @@ interface CartState {
   clearCart: () => void;
   applyCoupon: (coupon: Coupon, discountAmount: number) => void;
   removeCoupon: () => void;
+  fetchSettings: () => Promise<void>;
+  setDeliverySettings: (settings: Partial<StoreSettings>) => void;
   getSubtotal: () => number;
   getMrpTotal: () => number;
   getSavings: () => number;
   getDeliveryCharge: () => number;
+  getHandlingCharge: () => number;
   getTotal: () => number;
   getItemCount: () => number;
 }
@@ -34,6 +42,38 @@ export const useCartStore = create<CartState>()(
       savedItems: [],
       coupon: null,
       couponDiscount: 0,
+      deliveryCharge: 0,
+      freeDeliveryThreshold: 0,
+      handlingCharge: 0,
+      deliveryNotice: 'Careful doorstep delivery & unboxing across Kerala (Pangode & Kallara Showrooms)',
+
+      fetchSettings: async () => {
+        try {
+          const s = await fetchStoreSettings();
+          if (s) {
+            set({
+              deliveryCharge: typeof s.deliveryCharge === 'number' ? s.deliveryCharge : 0,
+              freeDeliveryThreshold: typeof s.freeDeliveryThreshold === 'number' ? s.freeDeliveryThreshold : 0,
+              handlingCharge: typeof s.handlingCharge === 'number' ? s.handlingCharge : 0,
+              deliveryNotice: s.deliveryNotice || get().deliveryNotice,
+            });
+          }
+        } catch {
+          // keep existing cached settings
+        }
+      },
+
+      setDeliverySettings: (settings) => {
+        set((state) => ({
+          deliveryCharge: settings.deliveryCharge !== undefined ? Number(settings.deliveryCharge) : state.deliveryCharge,
+          freeDeliveryThreshold:
+            settings.freeDeliveryThreshold !== undefined
+              ? Number(settings.freeDeliveryThreshold)
+              : state.freeDeliveryThreshold,
+          handlingCharge: settings.handlingCharge !== undefined ? Number(settings.handlingCharge) : state.handlingCharge,
+          deliveryNotice: settings.deliveryNotice !== undefined ? settings.deliveryNotice : state.deliveryNotice,
+        }));
+      },
 
       addItem: (product, quantity = 1) => {
         set((state) => {
@@ -150,15 +190,26 @@ export const useCartStore = create<CartState>()(
       getDeliveryCharge: () => {
         const subtotal = get().getSubtotal();
         if (subtotal === 0) return 0;
-        // Standard Trivandrum Showroom Delivery Charge (No free delivery)
-        return 150;
+        const threshold = get().freeDeliveryThreshold;
+        if (threshold > 0 && subtotal >= threshold) {
+          return 0;
+        }
+        return get().deliveryCharge;
+      },
+
+      getHandlingCharge: () => {
+        const subtotal = get().getSubtotal();
+        if (subtotal === 0) return 0;
+        return get().handlingCharge || 0;
       },
 
       getTotal: () => {
         const subtotal = get().getSubtotal();
+        if (subtotal === 0) return 0;
         const delivery = get().getDeliveryCharge();
+        const handling = get().getHandlingCharge();
         const discount = get().couponDiscount;
-        return Math.max(0, subtotal - discount + delivery);
+        return Math.max(0, subtotal - discount + delivery + handling);
       },
 
       getItemCount: () => {
@@ -168,6 +219,16 @@ export const useCartStore = create<CartState>()(
     {
       name: 'kochuvila_cart',
       storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({
+        items: state.items,
+        savedItems: state.savedItems,
+        coupon: state.coupon,
+        couponDiscount: state.couponDiscount,
+        deliveryCharge: state.deliveryCharge,
+        freeDeliveryThreshold: state.freeDeliveryThreshold,
+        handlingCharge: state.handlingCharge,
+        deliveryNotice: state.deliveryNotice,
+      }),
     }
   )
 );

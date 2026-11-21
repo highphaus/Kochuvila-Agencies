@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -20,6 +20,7 @@ import { useAuthStore } from '@/store/authStore';
 import AuthModal from '@/components/AuthModal';
 import { formatINR } from '@/lib/utils';
 import { PaymentMethod } from '@/types';
+import { API_BASE } from '@/lib/api';
 
 const KERALA_DISTRICTS = [
   'Thiruvananthapuram',
@@ -38,6 +39,25 @@ const KERALA_DISTRICTS = [
   'Kasaragod',
 ];
 
+function loadRazorpayScript(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (typeof window === 'undefined') {
+      resolve(false);
+      return;
+    }
+    if ((window as any).Razorpay) {
+      resolve(true);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
 export default function CheckoutPage() {
   const router = useRouter();
   const {
@@ -46,9 +66,15 @@ export default function CheckoutPage() {
     couponDiscount,
     getSubtotal,
     getDeliveryCharge,
+    getHandlingCharge,
+    fetchSettings,
     getTotal,
     clearCart,
   } = useCartStore();
+
+  useEffect(() => {
+    fetchSettings();
+  }, [fetchSettings]);
 
   const user = useAuthStore((state) => state.user);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -103,6 +129,7 @@ export default function CheckoutPage() {
 
   const subtotal = getSubtotal();
   const deliveryCharge = getDeliveryCharge();
+  const handlingCharge = getHandlingCharge();
   const total = getTotal();
 
   const handleInputChange = (
@@ -120,6 +147,107 @@ export default function CheckoutPage() {
       }
       return updated;
     });
+  };
+
+  // Reusable order placement helper
+  const submitFinalOrder = async (
+    activeUser: any,
+    paymentOverrides?: {
+      paymentStatus?: 'pending' | 'paid';
+      paymentMethod?: PaymentMethod;
+      notesExtra?: string;
+    }
+  ) => {
+    const finalPaymentMethod = paymentOverrides?.paymentMethod || paymentMethod;
+    const finalPaymentStatus =
+      paymentOverrides?.paymentStatus || (finalPaymentMethod === 'online' ? 'paid' : 'pending');
+
+    const orderPayload = {
+      customer: {
+        fullName: formData.fullName.trim(),
+        email: formData.email.trim() || activeUser?.email || 'customer@kochuvila.com',
+        phone: formData.phone.trim() || activeUser?.phone || '',
+        address: {
+          fullName: formData.fullName.trim(),
+          phone: formData.phone.trim() || activeUser?.phone || '',
+          street: formData.street.trim(),
+          landmark: formData.landmark.trim(),
+          city: formData.city.trim(),
+          district: formData.district,
+          state: 'Kerala',
+          pincode: formData.pincode.trim(),
+        },
+      },
+      items: items.map((item) => ({
+        productId: item.product._id,
+        name: item.product.name,
+        image: item.product.images?.[0] || '',
+        brand: item.product.brand,
+        price: item.product.price,
+        mrp: item.product.mrp,
+        quantity: item.quantity,
+        sku: item.product.sku,
+      })),
+      subtotal,
+      discount: couponDiscount,
+      couponCode: coupon?.code,
+      deliveryCharge,
+      totalAmount: total,
+      paymentMethod: finalPaymentMethod,
+      paymentStatus: finalPaymentStatus,
+      notes: paymentOverrides?.notesExtra
+        ? `${formData.notes ? `${formData.notes} | ` : ''}${paymentOverrides.notesExtra}`
+        : formData.notes,
+    };
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
+
+    try {
+      const res = await fetch(`${API_BASE}/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderPayload),
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+
+      const contentType = res.headers.get('content-type') || '';
+      const orderData = contentType.includes('application/json') ? await res.json() : {};
+
+      if (res.ok && (orderData.orderNumber || orderData._id)) {
+        clearCart();
+        if (typeof window !== 'undefined') {
+          sessionStorage.removeItem('kochuvila_checkout_draft');
+        }
+        router.push(`/order-success?orderNumber=${orderData.orderNumber}`);
+      } else {
+        setErrorMessage(orderData.error || 'Failed to place order. Please try again.');
+      }
+    } catch {
+      // Offline fallback: generate order reference, clear cart and redirect to order success
+      const generatedOrderNumber = `KCH-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+      try {
+        const savedOrders = JSON.parse(localStorage.getItem('kochuvila_orders') || '[]');
+        savedOrders.unshift({
+          orderNumber: generatedOrderNumber,
+          createdAt: new Date().toISOString(),
+          totalAmount: total,
+          customer: formData,
+          items,
+          paymentMethod: finalPaymentMethod,
+          paymentStatus: finalPaymentStatus,
+        });
+        localStorage.setItem('kochuvila_orders', JSON.stringify(savedOrders));
+        if (typeof window !== 'undefined') {
+          sessionStorage.removeItem('kochuvila_checkout_draft');
+        }
+      } catch {
+        // storage fallback
+      }
+      clearCart();
+      router.push(`/order-success?orderNumber=${generatedOrderNumber}`);
+    }
   };
 
   // Reusable order placement logic
@@ -146,88 +274,155 @@ export default function CheckoutPage() {
       }
     }
 
-    try {
-      const orderPayload = {
-        customer: {
-          fullName: formData.fullName.trim(),
-          email: formData.email.trim() || activeUser?.email || 'customer@kochuvila.com',
-          phone: formData.phone.trim() || activeUser?.phone || '',
-          address: {
-            fullName: formData.fullName.trim(),
-            phone: formData.phone.trim() || activeUser?.phone || '',
-            street: formData.street.trim(),
-            landmark: formData.landmark.trim(),
-            city: formData.city.trim(),
-            district: formData.district,
-            state: 'Kerala',
-            pincode: formData.pincode.trim(),
-          },
-        },
-        items: items.map((item) => ({
-          productId: item.product._id,
-          name: item.product.name,
-          image: item.product.images?.[0] || '',
-          brand: item.product.brand,
-          price: item.product.price,
-          mrp: item.product.mrp,
-          quantity: item.quantity,
-          sku: item.product.sku,
-        })),
-        subtotal,
-        discount: couponDiscount,
-        couponCode: coupon?.code,
-        deliveryCharge,
-        totalAmount: total,
-        paymentMethod,
-        paymentStatus: paymentMethod === 'online' ? 'paid' : 'pending',
-        notes: formData.notes,
-      };
-
-      const apiUrl = (typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_API_URL) || '/api';
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2500);
-
-      const res = await fetch(`${apiUrl}/orders`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(orderPayload),
-        signal: controller.signal,
-      });
-      clearTimeout(timeoutId);
-
-      const orderData = await res.json();
-
-      if (res.ok && orderData.orderNumber) {
-        clearCart();
-        if (typeof window !== 'undefined') {
-          sessionStorage.removeItem('kochuvila_checkout_draft');
-        }
-        router.push(`/order-success?orderNumber=${orderData.orderNumber}`);
-      } else {
-        setErrorMessage(orderData.error || 'Failed to place order. Please try again.');
-      }
-    } catch {
-      // Offline / network fallback: generate order reference, clear cart and redirect to order success
-      const generatedOrderNumber = `KCH-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    // ONLINE PAYMENT: RAZORPAY STANDARD CHECKOUT
+    if (paymentMethod === 'online') {
       try {
-        const savedOrders = JSON.parse(localStorage.getItem('kochuvila_orders') || '[]');
-        savedOrders.unshift({
-          orderNumber: generatedOrderNumber,
-          createdAt: new Date().toISOString(),
-          totalAmount: total,
-          customer: formData,
-          items,
-          paymentMethod,
-        });
-        localStorage.setItem('kochuvila_orders', JSON.stringify(savedOrders));
-        if (typeof window !== 'undefined') {
-          sessionStorage.removeItem('kochuvila_checkout_draft');
+        const isLoaded = await loadRazorpayScript();
+        if (!isLoaded || !(window as any).Razorpay) {
+          setErrorMessage('Unable to load Razorpay payment SDK. Please check your internet connection or choose Cash on Delivery.');
+          setIsSubmitting(false);
+          return;
         }
-      } catch {
-        // storage fallback
+
+        // 1. Backend Create Order: amount in paise (min 100 paise)
+        const amountInPaise = Math.max(100, Math.round(total * 100));
+        const createOrderRes = await fetch(`${API_BASE}/create-order`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            amount: amountInPaise,
+            currency: 'INR',
+            receipt: `rcpt_${Date.now()}`,
+            notes: {
+              customer_name: formData.fullName.trim(),
+              customer_phone: formData.phone.trim(),
+              customer_email: formData.email.trim() || activeUser?.email || '',
+              district: formData.district,
+            },
+          }),
+        });
+
+        const contentType = createOrderRes.headers.get('content-type') || '';
+        let orderData: any = {};
+        if (contentType.includes('application/json')) {
+          orderData = await createOrderRes.json();
+        } else {
+          throw new Error(
+            createOrderRes.ok
+              ? 'Invalid response from payment gateway server.'
+              : `Payment service unavailable (${createOrderRes.status}). Please choose Cash on Delivery or retry.`
+          );
+        }
+
+        if (!createOrderRes.ok || !orderData.order_id) {
+          setErrorMessage(orderData.error || orderData.message || 'Failed to initialize Razorpay payment. Please try again or choose Cash on Delivery.');
+          setIsSubmitting(false);
+          return;
+        }
+
+        const razorpayKeyId =
+          orderData.key_id ||
+          (typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_RAZORPAY_KEY_ID) ||
+          (typeof process !== 'undefined' && process.env?.VITE_RAZORPAY_KEY_ID);
+
+        if (!razorpayKeyId) {
+          setErrorMessage('Payment gateway is not configured. Please contact store support or choose Cash on Delivery.');
+          setIsSubmitting(false);
+          return;
+        }
+
+        const cleanPhone = (formData.phone || activeUser?.phone || '').replace(/\D/g, '').slice(-10);
+
+        // 2. Open Razorpay Standard Checkout modal
+        const razorpayOptions: any = {
+          key: razorpayKeyId,
+          amount: orderData.amount,
+          currency: orderData.currency || 'INR',
+          name: 'Kochuvila Agencies',
+          description: 'Payment for Appliances & Furniture',
+          order_id: orderData.order_id,
+          prefill: {
+            name: formData.fullName.trim(),
+            email: formData.email.trim() || activeUser?.email || '',
+            contact: cleanPhone || undefined,
+          },
+          notes: {
+            delivery_address: `${formData.street}, ${formData.city}, ${formData.district} - ${formData.pincode}`.slice(0, 200),
+          },
+          theme: {
+            color: '#0097F3',
+          },
+          modal: {
+            ondismiss: () => {
+              setIsSubmitting(false);
+              setErrorMessage('Payment cancelled by user. You can retry or choose Cash on Delivery.');
+            },
+          },
+          handler: async (response: {
+            razorpay_payment_id: string;
+            razorpay_order_id: string;
+            razorpay_signature: string;
+          }) => {
+            try {
+              setIsSubmitting(true);
+              setErrorMessage('');
+
+              // 3. Send all three to backend verify endpoint
+              const verifyRes = await fetch(`${API_BASE}/verify-payment`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature,
+                }),
+              });
+
+              const verifyContentType = verifyRes.headers.get('content-type') || '';
+              const verifyData = verifyContentType.includes('application/json') ? await verifyRes.json() : {};
+
+              // Signature mismatch: return 400, do NOT mark as paid
+              if (!verifyRes.ok || !verifyData.success) {
+                setIsSubmitting(false);
+                setErrorMessage(verifyData.error || 'Payment verification failed: Signature mismatch. Your order was not placed.');
+                return;
+              }
+
+              // Verification successful! Record order as paid
+              await submitFinalOrder(activeUser, {
+                paymentStatus: 'paid',
+                paymentMethod: 'online',
+                notesExtra: `Razorpay Payment ID: ${response.razorpay_payment_id} | Razorpay Order ID: ${response.razorpay_order_id}`,
+              });
+            } catch (err: any) {
+              setIsSubmitting(false);
+              setErrorMessage(err.message || 'Error verifying Razorpay payment signature.');
+            }
+          },
+        };
+
+        const rzp = new (window as any).Razorpay(razorpayOptions);
+
+        rzp.on('payment.failed', (failResponse: any) => {
+          setIsSubmitting(false);
+          const failureReason =
+            failResponse.error?.description ||
+            failResponse.error?.reason ||
+            'Payment could not be completed. Please try again.';
+          setErrorMessage(`Payment failed: ${failureReason}`);
+        });
+
+        rzp.open();
+      } catch (err: any) {
+        setIsSubmitting(false);
+        setErrorMessage(err.message || 'Error launching Razorpay checkout.');
       }
-      clearCart();
-      router.push(`/order-success?orderNumber=${generatedOrderNumber}`);
+      return;
+    }
+
+    // COD or Showroom Pickup: normal order placement
+    try {
+      await submitFinalOrder(activeUser);
     } finally {
       setIsSubmitting(false);
     }
@@ -637,12 +832,22 @@ export default function CheckoutPage() {
                       <span className="font-semibold">-{formatINR(couponDiscount)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between">
-                    <span>Trivandrum Showroom Delivery</span>
+                  <div className="flex justify-between items-center">
+                    <span>Showroom Doorstep Delivery</span>
                     <span className="font-semibold text-slate-900">
-                      {deliveryCharge === 0 ? 'Standard Delivery' : formatINR(deliveryCharge)}
+                      {deliveryCharge === 0 ? (
+                        <span className="text-emerald-600 font-bold">FREE Delivery</span>
+                      ) : (
+                        formatINR(deliveryCharge)
+                      )}
                     </span>
                   </div>
+                  {handlingCharge > 0 && (
+                    <div className="flex justify-between items-center">
+                      <span>Handling & Packaging Fee</span>
+                      <span className="font-semibold text-slate-900">{formatINR(handlingCharge)}</span>
+                    </div>
+                  )}
                   <div className="pt-2 border-t border-slate-200 flex justify-between items-baseline">
                     <span className="text-xs sm:text-sm font-bold text-slate-900">Total Payable</span>
                     <span className="text-lg sm:text-2xl font-black text-brand-dark">
@@ -665,9 +870,24 @@ export default function CheckoutPage() {
                 >
                   <Lock className="w-4 h-4 text-brand-sky shrink-0" />
                   <span className="truncate">
-                    {isSubmitting ? 'Placing Order...' : 'Confirm & Place Order'}
+                    {isSubmitting
+                      ? paymentMethod === 'online'
+                        ? 'Opening Razorpay...'
+                        : 'Placing Order...'
+                      : paymentMethod === 'online'
+                      ? `Pay ${formatINR(total)} with Razorpay`
+                      : paymentMethod === 'enquiry'
+                      ? 'Reserve for Showroom Pickup'
+                      : 'Confirm Cash on Delivery'}
                   </span>
                 </button>
+
+                {paymentMethod === 'online' && (
+                  <div className="flex items-center justify-center gap-1.5 pt-1 text-[11px] text-slate-600 font-medium">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Secured by Razorpay • UPI, Cards &amp; NetBanking</span>
+                  </div>
+                )}
 
                 <div className="text-[10px] sm:text-[11px] text-slate-500 text-center space-y-0.5">
                   <p>• Verified Manufacturer Warranties included</p>

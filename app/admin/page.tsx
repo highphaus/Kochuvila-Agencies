@@ -1,6 +1,6 @@
 import React from 'react';
 import AdminDashboardClient from './AdminDashboardClient';
-import { fetchProducts, fetchOrders, fetchCategories, fetchBrands } from '@/lib/api';
+import { fetchProducts, fetchOrders, fetchCategories, fetchBrands, fetchStoreSettings } from '@/lib/api';
 
 export const revalidate = 0;
 
@@ -10,11 +10,12 @@ export const metadata = {
 };
 
 export default async function AdminPage() {
-  const [productsData, orders, categories, brands] = await Promise.all([
+  const [productsData, orders, categories, brands, settings] = await Promise.all([
     fetchProducts({ limit: 100 }),
     fetchOrders(),
     fetchCategories(),
     fetchBrands(),
+    fetchStoreSettings(),
   ]);
 
   return (
@@ -23,6 +24,7 @@ export default async function AdminPage() {
       initialOrders={orders}
       initialCategories={categories}
       initialBrands={brands}
+      initialSettings={settings}
     />
   );
 }

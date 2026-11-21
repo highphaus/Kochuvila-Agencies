@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Truck, ShieldCheck, Headphones, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 
 interface CategoryCard {
   id: string;
@@ -410,62 +410,7 @@ export default function HeroBanner() {
 
       </div>
 
-      {/* 
-        2. Trust Bar in a clean HORIZONTAL row across all devices:
-        - Trivandrum Showroom Delivery
-        - Quality Assured
-        - Dedicated Support
-      */}
-      <div className="border-t border-[#E2EBF2] bg-white py-3.5 sm:py-5">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-3 divide-x divide-[#E2EBF2]">
-            {/* Trust 1: Delivery */}
-            <div className="flex flex-col sm:flex-row items-center justify-center text-center sm:text-left gap-1.5 sm:gap-3 px-2 sm:px-4">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#EBF6FC] flex items-center justify-center text-[#0097F3] flex-shrink-0">
-                <Truck className="w-4 h-4 sm:w-5 sm:h-5" />
-              </div>
-              <div>
-                <h4 className="text-[11px] sm:text-sm font-bold text-[#000000] leading-tight">
-                  Trivandrum Showroom Delivery
-                </h4>
-                <p className="text-[10px] sm:text-xs text-[#64748B] hidden sm:block">
-                  Direct from our stores
-                </p>
-              </div>
-            </div>
 
-            {/* Trust 2: Warranty */}
-            <div className="flex flex-col sm:flex-row items-center justify-center text-center sm:text-left gap-1.5 sm:gap-3 px-2 sm:px-4">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#EBF6FC] flex items-center justify-center text-[#0097F3] flex-shrink-0">
-                <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
-              </div>
-              <div>
-                <h4 className="text-[11px] sm:text-sm font-bold text-[#000000] leading-tight">
-                  Quality Assured
-                </h4>
-                <p className="text-[10px] sm:text-xs text-[#64748B] hidden sm:block">
-                  Trusted warranty
-                </p>
-              </div>
-            </div>
-
-            {/* Trust 3: Support */}
-            <div className="flex flex-col sm:flex-row items-center justify-center text-center sm:text-left gap-1.5 sm:gap-3 px-2 sm:px-4">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#EBF6FC] flex items-center justify-center text-[#0097F3] flex-shrink-0">
-                <Headphones className="w-4 h-4 sm:w-5 sm:h-5" />
-              </div>
-              <div>
-                <h4 className="text-[11px] sm:text-sm font-bold text-[#000000] leading-tight">
-                  Dedicated Support
-                </h4>
-                <p className="text-[10px] sm:text-xs text-[#64748B] hidden sm:block">
-                  We're here to help
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
 
       {/* 
         3. Curated Category Cards - Smooth Auto-Scrolling Carousel with Seamless Infinite Loop:

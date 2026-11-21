@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -52,14 +52,23 @@ export default function CartPage() {
     getMrpTotal,
     getSavings,
     getDeliveryCharge,
+    getHandlingCharge,
+    freeDeliveryThreshold,
+    deliveryNotice,
+    fetchSettings,
     getTotal,
     getItemCount,
   } = useCartStore();
+
+  useEffect(() => {
+    fetchSettings();
+  }, [fetchSettings]);
 
   const subtotal = getSubtotal();
   const mrpTotal = getMrpTotal();
   const savings = getSavings();
   const deliveryCharge = getDeliveryCharge();
+  const handlingCharge = getHandlingCharge();
   const total = getTotal();
   const itemCount = getItemCount();
 
@@ -600,12 +609,31 @@ export default function CartPage() {
                     <span className="font-semibold">-{formatINR(couponDiscount)}</span>
                   </div>
                 )}
-                <div className="flex justify-between">
-                  <span>Trivandrum Showroom Delivery</span>
+                <div className="flex justify-between items-center text-sm">
+                  <span>Showroom Doorstep Delivery</span>
                   <span className="font-semibold text-slate-800">
-                    {deliveryCharge === 0 ? 'Calculated at checkout' : formatINR(deliveryCharge)}
+                    {items.length === 0 ? (
+                      formatINR(0)
+                    ) : deliveryCharge === 0 ? (
+                      <span className="text-emerald-600 font-bold flex items-center gap-1">
+                        <Check className="w-3.5 h-3.5" /> FREE
+                      </span>
+                    ) : (
+                      formatINR(deliveryCharge)
+                    )}
                   </span>
                 </div>
+                {handlingCharge > 0 && items.length > 0 && (
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-slate-600">Handling & Packaging Fee</span>
+                    <span className="font-semibold text-slate-800">{formatINR(handlingCharge)}</span>
+                  </div>
+                )}
+                {freeDeliveryThreshold > 0 && subtotal > 0 && subtotal < freeDeliveryThreshold && (
+                  <div className="bg-sky-50 border border-sky-200 rounded-lg p-2 text-center text-xs text-sky-800">
+                    Add <span className="font-bold">{formatINR(freeDeliveryThreshold - subtotal)}</span> more for <span className="font-bold text-emerald-600">FREE Delivery</span>!
+                  </div>
+                )}
                 <div className="pt-3 border-t border-slate-200 flex justify-between items-baseline text-slate-900">
                   <span className="text-sm font-bold">Final Total Amount</span>
                   <span className="text-xl font-black text-brand-dark">

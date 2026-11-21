@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const apiUrl = env.VITE_API_URL || env.NEXT_PUBLIC_API_URL || '/api';
   const whatsappNumber = env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919745111141';
+  const razorpayKeyId = env.VITE_RAZORPAY_KEY_ID || env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '';
 
   return {
     plugins: [react()],
@@ -27,6 +28,8 @@ export default defineConfig(({ mode }) => {
       'process.env.NEXT_PUBLIC_API_URL': JSON.stringify(apiUrl),
       'process.env.VITE_API_URL': JSON.stringify(apiUrl),
       'process.env.NEXT_PUBLIC_WHATSAPP_NUMBER': JSON.stringify(whatsappNumber),
+      'process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID': JSON.stringify(razorpayKeyId),
+      'process.env.VITE_RAZORPAY_KEY_ID': JSON.stringify(razorpayKeyId),
       'process.env.NODE_ENV': JSON.stringify(mode === 'production' ? 'production' : 'development'),
     },
     server: {
