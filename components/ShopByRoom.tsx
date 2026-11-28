@@ -9,7 +9,7 @@ const ROOMS = [
     startingPrice: 'From ₹28,990',
     description: 'Solid teakwood chesterfield sofas, luxury L-shapes, recliners & handcrafted TV consoles.',
     link: '/products?category=furniture&subcategory=sofas',
-    image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80',
+    image: '/products/Samsung/Television/imgi_151_in-the-movingstyle-lsm7f-ua27lsm7faxxxl-thumb-553363963.png',
     cta: 'Explore Living Room',
   },
   {
@@ -18,7 +18,7 @@ const ROOMS = [
     startingPrice: 'From ₹34,500',
     description: 'King & queen size teak storage beds, bonded ortho mattresses & three-door solid wardrobes.',
     link: '/products?category=furniture&subcategory=beds',
-    image: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=800&q=80',
+    image: '/products/Samsung/Television/imgi_151_in-the-movingstyle-lsm7f-ua27lsm7faxxxl-thumb-553363963.png',
     cta: 'Explore Bedroom',
   },
   {
@@ -27,7 +27,7 @@ const ROOMS = [
     startingPrice: 'From ₹22,000',
     description: '6-seater & 4-seater solid wood dining tables with cushioned chairs & crockery units.',
     link: '/products?category=furniture&subcategory=dining',
-    image: 'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=800&q=80',
+    image: '/products/Samsung/Television/imgi_151_in-the-movingstyle-lsm7f-ua27lsm7faxxxl-thumb-553363963.png',
     cta: 'Explore Dining Sets',
   },
   {
@@ -36,7 +36,7 @@ const ROOMS = [
     startingPrice: 'From ₹8,990',
     description: 'Executive orthopedic chairs, teak study desks & modular bookshelves for Kerala homes.',
     link: '/products?category=furniture',
-    image: 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=800&q=80',
+    image: '/products/Samsung/Television/imgi_151_in-the-movingstyle-lsm7f-ua27lsm7faxxxl-thumb-553363963.png',
     cta: 'Explore Workspaces',
   },
 ];

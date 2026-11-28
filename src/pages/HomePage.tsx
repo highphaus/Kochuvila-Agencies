@@ -9,25 +9,32 @@ import BrandShowcase from '@/components/BrandShowcase';
 import FurnitureProductsSection from '@/components/FurnitureProductsSection';
 import AppliancesProductsSection from '@/components/AppliancesProductsSection';
 import FAQSection from '@/components/FAQSection';
-import { fetchProducts, fetchCategories, fetchBrands } from '@/lib/api';
+import { fetchProducts, fetchCategories, fetchBrands, applyProductOverrides, clearApiCache } from '@/lib/api';
 import { SAMPLE_PRODUCTS, SAMPLE_CATEGORIES, SAMPLE_BRANDS } from '@/lib/data/sample-data';
 import { Product, Category, Brand } from '@/types';
 
 export default function HomePage() {
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>(() =>
-    SAMPLE_PRODUCTS.filter((p) => p.isFeatured).slice(0, 10)
+    applyProductOverrides(SAMPLE_PRODUCTS).filter((p) => p && p.isFeatured).slice(0, 10)
   );
   const [furnitureProducts, setFurnitureProducts] = useState<Product[]>(() =>
-    SAMPLE_PRODUCTS.filter((p) => p.category.toLowerCase() === 'furniture')
+    applyProductOverrides(SAMPLE_PRODUCTS).filter((p) => {
+      if (!p) return false;
+      const cat = typeof p.category === 'string' ? p.category : (p.category as any)?.slug || (p.category as any)?.name || '';
+      return cat.toLowerCase() === 'furniture';
+    })
   );
   const [appliancesProducts, setAppliancesProducts] = useState<Product[]>(() =>
-    SAMPLE_PRODUCTS.filter((p) => p.category.toLowerCase() === 'appliances')
+    applyProductOverrides(SAMPLE_PRODUCTS).filter((p) => {
+      if (!p) return false;
+      const cat = typeof p.category === 'string' ? p.category : (p.category as any)?.slug || (p.category as any)?.name || '';
+      return cat.toLowerCase() === 'appliances';
+    })
   );
   const [categories, setCategories] = useState<Category[]>(SAMPLE_CATEGORIES);
   const [brands, setBrands] = useState<Brand[]>(SAMPLE_BRANDS);
 
-  useEffect(() => {
-    let isMounted = true;
+  const loadData = (isMounted: () => boolean) => {
     Promise.all([
       fetchProducts({ isFeatured: true, limit: 12 }),
       fetchProducts({ category: 'furniture', limit: 20 }),
@@ -36,7 +43,7 @@ export default function HomePage() {
       fetchBrands(),
     ])
       .then(([featuredData, furnData, appData, catData, brandData]) => {
-        if (!isMounted) return;
+        if (!isMounted()) return;
         if (featuredData?.products?.length) setFeaturedProducts(featuredData.products);
         if (furnData?.products?.length) setFurnitureProducts(furnData.products);
         if (appData?.products?.length) setAppliancesProducts(appData.products);
@@ -46,9 +53,22 @@ export default function HomePage() {
       .catch((err) => {
         console.warn('Backend fetch failed, using local high-speed cache:', err);
       });
+  };
+
+  useEffect(() => {
+    let mounted = true;
+    loadData(() => mounted);
+
+    const handleProductsUpdated = () => {
+      clearApiCache();
+      loadData(() => mounted);
+    };
+
+    window.addEventListener('kochuvila_products_updated', handleProductsUpdated);
 
     return () => {
-      isMounted = false;
+      mounted = false;
+      window.removeEventListener('kochuvila_products_updated', handleProductsUpdated);
     };
   }, []);
 

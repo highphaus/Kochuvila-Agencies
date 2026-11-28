@@ -131,11 +131,13 @@ export default function SearchAutocomplete({
 
     // 3. Matching Products (by name, brand, category, subcategory, or sku)
     const matchedProducts = SAMPLE_PRODUCTS.filter((prod) => {
+      const cat = typeof prod.category === 'string' ? prod.category : (prod.category as any)?.slug || (prod.category as any)?.name || '';
+      const sub = typeof prod.subcategory === 'string' ? prod.subcategory : (prod.subcategory as any)?.slug || (prod.subcategory as any)?.name || '';
       return (
         prod.name.toLowerCase().includes(q) ||
         prod.brand.toLowerCase().includes(q) ||
-        prod.category.toLowerCase().includes(q) ||
-        (prod.subcategory && prod.subcategory.toLowerCase().includes(q)) ||
+        cat.toLowerCase().includes(q) ||
+        sub.toLowerCase().includes(q) ||
         (prod.sku && prod.sku.toLowerCase().includes(q))
       );
     });

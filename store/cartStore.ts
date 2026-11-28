@@ -21,6 +21,8 @@ interface CartState {
   moveToCart: (productId: string) => void;
   removeSavedItem: (productId: string) => void;
   clearCart: () => void;
+  syncProduct: (product: Product) => void;
+  syncDeletedProduct: (idOrSlug: string, secondaryId?: string) => void;
   applyCoupon: (coupon: Coupon, discountAmount: number) => void;
   removeCoupon: () => void;
   fetchSettings: () => Promise<void>;
@@ -155,6 +157,48 @@ export const useCartStore = create<CartState>()(
 
       clearCart: () => {
         set({ items: [], coupon: null, couponDiscount: 0 });
+      },
+
+      syncProduct: (product: Product) => {
+        if (!product) return;
+        set((state) => ({
+          items: state.items.map((item) =>
+            item.product._id === product._id || item.product.slug === product.slug
+              ? {
+                  ...item,
+                  product: { ...item.product, ...product },
+                  quantity: Math.min(product.stock > 0 ? product.stock : 1, item.quantity),
+                }
+              : item
+          ),
+          savedItems: state.savedItems.map((item) =>
+            item.product._id === product._id || item.product.slug === product.slug
+              ? {
+                  ...item,
+                  product: { ...item.product, ...product },
+                  quantity: Math.min(product.stock > 0 ? product.stock : 1, item.quantity),
+                }
+              : item
+          ),
+        }));
+      },
+
+      syncDeletedProduct: (idOrSlug: string, secondaryId?: string) => {
+        if (!idOrSlug) return;
+        set((state) => ({
+          items: state.items.filter(
+            (item) =>
+              item.product._id !== idOrSlug &&
+              item.product.slug !== idOrSlug &&
+              (!secondaryId || (item.product._id !== secondaryId && item.product.slug !== secondaryId))
+          ),
+          savedItems: state.savedItems.filter(
+            (item) =>
+              item.product._id !== idOrSlug &&
+              item.product.slug !== idOrSlug &&
+              (!secondaryId || (item.product._id !== secondaryId && item.product.slug !== secondaryId))
+          ),
+        }));
       },
 
 

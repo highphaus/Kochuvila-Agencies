@@ -150,7 +150,7 @@ export default function DealsSection({ deals }: DealsSectionProps) {
                 {/* Product Image */}
                 <div className="aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-50 relative border border-slate-100">
                   <Image
-                    src={spotlightDeal.images?.[0] || 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=600&q=80'}
+                    src={spotlightDeal.images?.[0] || '/products/Samsung/Television/imgi_45_in-oled-s95h-qa55s95hxulxl-thumb-551462223.png'}
                     alt={spotlightDeal.name}
                     fill
                     sizes="(max-width: 768px) 100vw, 420px"

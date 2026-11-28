@@ -951,7 +951,7 @@ export default function AccountClient() {
                               <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white p-2 border border-slate-200/80 flex items-center justify-center shrink-0">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
-                                  src={item.image || 'https://images.unsplash.com/photo-1584992236310-6edddc08acff?auto=format&fit=crop&w=400&q=80'}
+                                  src={item.image || '/products/LG/Refrigerator/lg-side-by-side-black.avif'}
                                   alt={item.name}
                                   className="w-full h-full object-contain"
                                 />

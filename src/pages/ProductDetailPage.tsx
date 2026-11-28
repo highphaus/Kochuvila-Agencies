@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams } from 'react-router-dom';
 import { ChevronRight, Loader2 } from 'lucide-react';
-import { fetchProductBySlug, fetchProducts } from '@/lib/api';
+import { fetchProductBySlug, fetchProducts, applyProductOverrides, clearApiCache } from '@/lib/api';
 import ProductDetailClient from '@/app/product/[slug]/ProductDetailClient';
 import ProductCard from '@/components/ProductCard';
 import FrequentlyBoughtTogether from '@/components/FrequentlyBoughtTogether';
@@ -15,8 +15,9 @@ export default function ProductDetailPage() {
   const cleanSlug = slug ? decodeURIComponent(slug).trim() : '';
   const [product, setProduct] = useState<Product | null>(() => {
     if (!cleanSlug) return null;
+    const all = applyProductOverrides(SAMPLE_PRODUCTS);
     return (
-      SAMPLE_PRODUCTS.find(
+      all.find(
         (p) =>
           p.slug.toLowerCase() === cleanSlug.toLowerCase() ||
           p._id.toLowerCase() === cleanSlug.toLowerCase()
@@ -32,19 +33,16 @@ export default function ProductDetailPage() {
     }
   }, [product]);
 
-  useEffect(() => {
+  const loadProductDetail = (isMounted: () => boolean) => {
     if (!cleanSlug) return;
-    let isMounted = true;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
     fetchProductBySlug(cleanSlug)
       .then((p) => {
-        if (!isMounted) return;
+        if (!isMounted()) return;
         if (p) {
           setProduct(p);
           fetchProducts({ category: p.category, limit: 10 })
             .then((data) => {
-              if (isMounted) {
+              if (isMounted()) {
                 setRelatedProducts(data.products.filter((item) => item._id !== p._id).slice(0, 8));
               }
             })
@@ -55,11 +53,27 @@ export default function ProductDetailPage() {
         console.warn('Could not fetch product detail:', err);
       })
       .finally(() => {
-        if (isMounted) setLoading(false);
+        if (isMounted()) setLoading(false);
       });
+  };
+
+  useEffect(() => {
+    if (!cleanSlug) return;
+    let isMounted = true;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    loadProductDetail(() => isMounted);
+
+    const handleProductsUpdated = () => {
+      clearApiCache();
+      loadProductDetail(() => isMounted);
+    };
+
+    window.addEventListener('kochuvila_products_updated', handleProductsUpdated);
 
     return () => {
       isMounted = false;
+      window.removeEventListener('kochuvila_products_updated', handleProductsUpdated);
     };
   }, [cleanSlug]);
 

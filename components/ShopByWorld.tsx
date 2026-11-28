@@ -57,7 +57,7 @@ export default function ShopByWorld() {
             {/* Background Photography with Zoom Effect */}
             <div className="absolute inset-0 overflow-hidden">
               <Image
-                src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1200&q=80"
+                src="/products/LG/Refrigerator/lg-side-by-side-black.avif"
                 alt="Modern Smart Home Appliances"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
@@ -135,7 +135,7 @@ export default function ShopByWorld() {
             {/* Background Photography with Zoom Effect */}
             <div className="absolute inset-0 overflow-hidden">
               <Image
-                src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80"
+                src="/products/Whirlpool/Refrigerator/imgi_136_NEO-SP278-PRM-Wine-Velvet-2s_Front.jpg"
                 alt="Handcrafted Solid Wood Furniture"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"

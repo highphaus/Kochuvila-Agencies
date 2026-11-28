@@ -23,14 +23,14 @@ export default function FrequentlyBoughtTogether({ currentProduct }: FrequentlyB
           brand: 'V-Guard',
           price: 2490,
           mrp: 3200,
-          image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=400&q=80',
+          image: '/products/Whirlpool/Refrigerator/imgi_136_NEO-SP278-PRM-Wine-Velvet-2s_Front.jpg',
         }
       : {
           name: 'Hardwood Care Kit: Teakwood Polish & Natural Beeswax Cream',
           brand: 'Royal Teak',
           price: 1190,
           mrp: 1800,
-          image: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=400&q=80',
+          image: '/products/Whirlpool/Refrigerator/imgi_136_NEO-SP278-PRM-Wine-Velvet-2s_Front.jpg',
         };
 
   const bundleDiscount = 600;

@@ -15,29 +15,47 @@ export default function AppliancesProductsSection({ products }: AppliancesProduc
   const [activeSubcat, setActiveSubcat] = useState<
     'all' | 'refrigerators' | 'televisions' | 'washing-machines' | 'air-conditioners' | 'kitchen-appliances'
   >('all');
+  const [selectedBrand, setSelectedBrand] = useState<string>('all');
 
   // Fallback to sample appliance products if not supplied or empty
   const allAppliances = useMemo(() => {
     const list = products && products.length > 0 ? products : SAMPLE_PRODUCTS;
-    const items = list.filter((p) => p.category.toLowerCase() === 'appliances');
+    const items = list.filter((p) => {
+      if (!p) return false;
+      const cat = typeof p.category === 'string' ? p.category : (p.category as any)?.slug || (p.category as any)?.name || '';
+      return cat.toLowerCase() === 'appliances';
+    });
     return [...items].sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0) || b.rating - a.rating);
   }, [products]);
 
   const filteredProducts = useMemo(() => {
-    if (activeSubcat === 'all') return allAppliances.slice(0, 5);
-    return allAppliances
-      .filter((p) => p.subcategory.toLowerCase() === activeSubcat)
-      .slice(0, 5);
-  }, [allAppliances, activeSubcat]);
+    let list = allAppliances;
+    if (activeSubcat !== 'all') {
+      list = list.filter((p) => {
+        if (!p) return false;
+        const sub = typeof p.subcategory === 'string' ? p.subcategory : (p.subcategory as any)?.slug || (p.subcategory as any)?.name || '';
+        return sub.toLowerCase() === activeSubcat;
+      });
+    }
+    if (selectedBrand !== 'all') {
+      list = list.filter((p) => {
+        if (!p || !p.brand) return false;
+        return p.brand.toLowerCase() === selectedBrand.toLowerCase();
+      });
+    }
+    return list.slice(0, 10);
+  }, [allAppliances, activeSubcat, selectedBrand]);
 
-  const displayList = filteredProducts.length > 0 ? filteredProducts : allAppliances.slice(0, 5);
+  const displayList = filteredProducts.length > 0 ? filteredProducts : allAppliances.slice(0, 10);
+
+  const majorBrands = ['all', 'LG', 'Samsung', 'IFB', 'Whirlpool', 'Bosch', 'Godrej'];
 
   return (
     <section className="py-12 sm:py-16 bg-[#F8FAFC] border-b border-[#E2EBF2]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         
         {/* Header & Subcategory Tabs */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#E2EBF2] mb-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#E2EBF2] mb-6">
           <div className="space-y-2.5 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-brand-lightBlueSoft text-brand-deepBlue border border-brand-lightBlue/60 text-[10px] sm:text-xs font-bold uppercase tracking-wider">
               <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-brand-primary" />
@@ -51,7 +69,7 @@ export default function AppliancesProductsSection({ products }: AppliancesProduc
             </h2>
 
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-              Energy-efficient 5-Star inverter refrigerators, 4K OLED Smart TVs, front-load washers, and split inverter air conditioners from world-leading brands.
+              Energy-efficient 5-Star inverter refrigerators, 4K OLED Smart TVs, front-load washers, and split inverter air conditioners from LG, Samsung, IFB, Whirlpool, Bosch &amp; more.
             </p>
           </div>
 
@@ -124,6 +142,27 @@ export default function AppliancesProductsSection({ products }: AppliancesProduc
               Kitchen
             </button>
           </div>
+        </div>
+
+        {/* Brand Filter Pills Bar */}
+        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-4 mb-4">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 shrink-0 mr-1">
+            Brand:
+          </span>
+          {majorBrands.map((b) => (
+            <button
+              key={b}
+              type="button"
+              onClick={() => setSelectedBrand(b)}
+              className={`px-3 py-1 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                selectedBrand === b
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200'
+              }`}
+            >
+              {b === 'all' ? 'All Brands' : b}
+            </button>
+          ))}
         </div>
 
         {/* 5-Column Responsive Product Grid */}

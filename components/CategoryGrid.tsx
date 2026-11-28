@@ -17,37 +17,37 @@ export default function CategoryGrid({ categories }: CategoryGridProps) {
       name: 'Furniture',
       slug: 'furniture',
       href: '/furniture',
-      image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80',
+      image: '/products/Whirlpool/Refrigerator/imgi_136_NEO-SP278-PRM-Wine-Velvet-2s_Front.jpg',
     },
     {
       name: 'Refrigerators',
       slug: 'refrigerators',
       href: '/appliances/refrigerators',
-      image: 'https://images.unsplash.com/photo-1584992236310-6edddc08acff?auto=format&fit=crop&w=600&q=80',
+      image: '/products/LG/Refrigerator/lg-side-by-side-black.avif',
     },
     {
       name: 'Washing Machines',
       slug: 'washing-machines',
       href: '/appliances/washing-machines',
-      image: 'https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?auto=format&fit=crop&w=600&q=80',
+      image: '/products/LG/Refrigerator/lg-side-by-side-black.avif',
     },
     {
       name: 'TV & Entertainment',
       slug: 'televisions',
       href: '/appliances/televisions',
-      image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=600&q=80',
+      image: '/products/Samsung/Television/imgi_45_in-oled-s95h-qa55s95hxulxl-thumb-551462223.png',
     },
     {
       name: 'Kitchen Appliances',
       slug: 'kitchen-appliances',
       href: '/appliances/kitchen-appliances',
-      image: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=600&q=80',
+      image: '/products/LG/Refrigerator/lg-side-by-side-black.avif',
     },
     {
       name: 'Air Conditioners',
       slug: 'air-conditioners',
       href: '/appliances/air-conditioners',
-      image: 'https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=600&q=80',
+      image: '/products/LG/Refrigerator/lg-side-by-side-black.avif',
     },
   ];
 

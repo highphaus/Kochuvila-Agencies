@@ -7,7 +7,7 @@ import { useSearchParams, useParams, useNavigate } from 'react-router-dom';
 import { Filter, Search, ChevronRight, SlidersHorizontal, Grid, List, Check, X, ChevronDown } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
 import MobileFilterDrawer from '@/components/MobileFilterDrawer';
-import { fetchProducts, fetchCategories, fetchBrands } from '@/lib/api';
+import { fetchProducts, fetchCategories, fetchBrands, applyProductOverrides, clearApiCache } from '@/lib/api';
 import { SAMPLE_PRODUCTS, SAMPLE_CATEGORIES, SAMPLE_BRANDS } from '@/lib/data/sample-data';
 import { Product, Category, Brand } from '@/types';
 
@@ -31,8 +31,8 @@ export default function ProductsPage({ defaultDepartment }: ProductsPageProps) {
   const sort = searchParams.get('sort') || 'popularity';
   const page = searchParams.get('page') ? Number(searchParams.get('page')) : 1;
 
-  const [products, setProducts] = useState<Product[]>(SAMPLE_PRODUCTS);
-  const [total, setTotal] = useState<number>(SAMPLE_PRODUCTS.length);
+  const [products, setProducts] = useState<Product[]>(() => applyProductOverrides(SAMPLE_PRODUCTS));
+  const [total, setTotal] = useState<number>(() => applyProductOverrides(SAMPLE_PRODUCTS).length);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [categories, setCategories] = useState<Category[]>(SAMPLE_CATEGORIES);
   const [brands, setBrands] = useState<Brand[]>(SAMPLE_BRANDS);
@@ -44,10 +44,7 @@ export default function ProductsPage({ defaultDepartment }: ProductsPageProps) {
   const [isPriceOpen, setIsPriceOpen] = useState<boolean>(true);
   const [isFeaturesOpen, setIsFeaturesOpen] = useState<boolean>(true);
 
-  useEffect(() => {
-    let isMounted = true;
-    setLoading(true);
-
+  const fetchCatalog = (isMounted: () => boolean) => {
     Promise.all([
       fetchProducts({
         category: currentDepartment,
@@ -66,7 +63,7 @@ export default function ProductsPage({ defaultDepartment }: ProductsPageProps) {
       fetchBrands(),
     ])
       .then(([productsData, catData, brandData]) => {
-        if (!isMounted) return;
+        if (!isMounted()) return;
         if (productsData?.products) {
           setProducts(productsData.products);
           setTotal(productsData.total);
@@ -79,11 +76,25 @@ export default function ProductsPage({ defaultDepartment }: ProductsPageProps) {
         console.warn('API error, using sample catalog fallback:', err);
       })
       .finally(() => {
-        if (isMounted) setLoading(false);
+        if (isMounted()) setLoading(false);
       });
+  };
+
+  useEffect(() => {
+    let isMounted = true;
+    setLoading(true);
+    fetchCatalog(() => isMounted);
+
+    const handleProductsUpdated = () => {
+      clearApiCache();
+      fetchCatalog(() => isMounted);
+    };
+
+    window.addEventListener('kochuvila_products_updated', handleProductsUpdated);
 
     return () => {
       isMounted = false;
+      window.removeEventListener('kochuvila_products_updated', handleProductsUpdated);
     };
   }, [currentDepartment, currentSubcategory, brand, search, minPrice, maxPrice, rating, isDeal, sort, page]);
 

@@ -17,14 +17,22 @@ export default function FurnitureProductsSection({ products }: FurnitureProducts
   // Fallback to sample furniture products if not supplied or empty
   const allFurniture = useMemo(() => {
     const list = products && products.length > 0 ? products : SAMPLE_PRODUCTS;
-    const items = list.filter((p) => p.category.toLowerCase() === 'furniture');
+    const items = list.filter((p) => {
+      if (!p) return false;
+      const cat = typeof p.category === 'string' ? p.category : (p.category as any)?.slug || (p.category as any)?.name || '';
+      return cat.toLowerCase() === 'furniture';
+    });
     return [...items].sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0) || b.rating - a.rating);
   }, [products]);
 
   const filteredProducts = useMemo(() => {
     if (activeSubcat === 'all') return allFurniture.slice(0, 5);
     return allFurniture
-      .filter((p) => p.subcategory.toLowerCase() === activeSubcat)
+      .filter((p) => {
+        if (!p) return false;
+        const sub = typeof p.subcategory === 'string' ? p.subcategory : (p.subcategory as any)?.slug || (p.subcategory as any)?.name || '';
+        return sub.toLowerCase() === activeSubcat;
+      })
       .slice(0, 5);
   }, [allFurniture, activeSubcat]);
 

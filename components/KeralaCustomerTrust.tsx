@@ -77,25 +77,25 @@ const REAL_HOMES_GALLERY = [
     title: 'Modern Kerala Villa Living',
     location: 'Kottayam',
     item: 'Chesterfield Teak Sofa & 65" 4K Sony TV',
-    image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=600&q=80',
+    image: '/products/Samsung/Television/imgi_45_in-oled-s95h-qa55s95hxulxl-thumb-551462223.png',
   },
   {
     title: 'Contemporary Waterfront Kitchen',
     location: 'Ernakulam',
     item: 'LG French Door Multi-Air Refrigerator',
-    image: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=600&q=80',
+    image: '/products/LG/Refrigerator/lg-side-by-side-black.avif',
   },
   {
     title: 'Warm Teak Master Suite',
     location: 'Kollam',
     item: 'King Hydraulic Bed & Teak Wardrobe',
-    image: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=600&q=80',
+    image: '/products/Whirlpool/Refrigerator/imgi_139_NEO-SP278-PRM-Sapphire-Velvet-2s_Front.jpg',
   },
   {
     title: 'Family Dining Space',
     location: 'Trivandrum',
     item: '6-Seater Solid Hardwood Dining Suite',
-    image: 'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=600&q=80',
+    image: '/products/Whirlpool/Refrigerator/imgi_136_NEO-SP278-PRM-Wine-Velvet-2s_Front.jpg',
   },
 ];
 

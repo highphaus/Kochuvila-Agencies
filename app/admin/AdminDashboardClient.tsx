@@ -59,6 +59,7 @@ import {
 import { formatINR } from '@/lib/utils';
 import { useAuthStore } from '@/store/authStore';
 import { useCartStore } from '@/store/cartStore';
+import { clearApiCache, saveLocalProductOverride, markProductAsDeleted } from '@/lib/api';
 
 interface AdminDashboardClientProps {
   initialProducts: Product[];
@@ -162,7 +163,7 @@ export default function AdminDashboardClient({
   const [formFeatures, setFormFeatures] = useState('');
   const [formSpecifications, setFormSpecifications] = useState<SpecificationGroup[]>([]);
   const [formImages, setFormImages] = useState<string[]>([
-    'https://images.unsplash.com/photo-1584992236310-6edddc08acff?auto=format&fit=crop&w=1000&q=80',
+    '/products/LG/Refrigerator/lg-side-by-side-black.avif',
   ]);
   const [newImageUrl, setNewImageUrl] = useState('');
   const [formVariants, setFormVariants] = useState<ProductVariant[]>([]);
@@ -504,7 +505,7 @@ export default function AdminDashboardClient({
       },
     ]);
     setFormImages([
-      'https://images.unsplash.com/photo-1584992236310-6edddc08acff?auto=format&fit=crop&w=1000&q=80',
+      '/products/LG/Refrigerator/lg-side-by-side-black.avif',
     ]);
     setNewImageUrl('');
     setFormVariants([]);
@@ -541,7 +542,7 @@ export default function AdminDashboardClient({
     setFormDescription(p.description || '');
     setFormFeatures(Array.isArray(p.features) ? p.features.join('\n') : '');
     setFormSpecifications(p.specifications && p.specifications.length > 0 ? JSON.parse(JSON.stringify(p.specifications)) : []);
-    setFormImages(p.images && p.images.length > 0 ? p.images : ['https://images.unsplash.com/photo-1584992236310-6edddc08acff?auto=format&fit=crop&w=1000&q=80']);
+    setFormImages(p.images && p.images.length > 0 ? p.images : ['/products/LG/Refrigerator/lg-side-by-side-black.avif']);
     setNewImageUrl('');
     setFormVariants(p.variants ? JSON.parse(JSON.stringify(p.variants)) : []);
     setProductModalError('');
@@ -560,7 +561,7 @@ export default function AdminDashboardClient({
 
     const cleanImages = formImages.filter((img) => img.trim().length > 0);
     if (cleanImages.length === 0) {
-      cleanImages.push('https://images.unsplash.com/photo-1584992236310-6edddc08acff?auto=format&fit=crop&w=1000&q=80');
+      cleanImages.push('/products/LG/Refrigerator/lg-side-by-side-black.avif');
     }
 
     const payload: Partial<Product> = {
@@ -608,6 +609,13 @@ export default function AdminDashboardClient({
 
       const savedProduct = await res.json();
       if (res.ok) {
+        saveLocalProductOverride(savedProduct);
+        clearApiCache();
+        useCartStore.getState().syncProduct(savedProduct);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('kochuvila_products_updated', { detail: savedProduct }));
+        }
+
         if (editingProductId) {
           setProducts((prev) =>
             prev.map((p) => (p._id === editingProductId || p.slug === editingProductId ? savedProduct : p))
@@ -633,6 +641,13 @@ export default function AdminDashboardClient({
     try {
       const res = await fetch(`${API_URL}/products/${encodeURIComponent(slug || id)}`, { method: 'DELETE' });
       if (res.ok) {
+        markProductAsDeleted(id, slug);
+        clearApiCache();
+        useCartStore.getState().syncDeletedProduct(id, slug);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('kochuvila_products_updated', { detail: { id, slug, deleted: true } }));
+        }
+
         setProducts((prev) => prev.filter((p) => p._id !== id && p.slug !== slug));
         showToast(`Product deleted successfully.`);
       } else {
@@ -654,8 +669,17 @@ export default function AdminDashboardClient({
         body: JSON.stringify({ inStock: nextInStock, stock: nextStock }),
       });
       if (res.ok) {
+        const data = await res.json().catch(() => null);
+        const updatedProduct: Product = data?.product || { ...product, inStock: nextInStock, stock: nextStock };
+        saveLocalProductOverride(updatedProduct);
+        clearApiCache();
+        useCartStore.getState().syncProduct(updatedProduct);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('kochuvila_products_updated', { detail: updatedProduct }));
+        }
+
         setProducts((prev) =>
-          prev.map((p) => (p._id === product._id ? { ...p, inStock: nextInStock, stock: nextStock } : p))
+          prev.map((p) => (p._id === product._id ? updatedProduct : p))
         );
         showToast(`Stock updated: ${product.name} is now ${nextInStock ? 'In Stock' : 'Out of Stock'}.`);
       } else {
@@ -779,7 +803,7 @@ export default function AdminDashboardClient({
     setCategoryName('');
     setCategorySlug('');
     setCategoryType('appliances');
-    setCategoryImage('https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80');
+    setCategoryImage('/products/LG/Refrigerator/lg-side-by-side-black.avif');
     setCategoryDescription('');
     setCategorySubcategories('Refrigerators, Washing Machines, Air Conditioners');
     setCategoryDisplayOrder(categories.length + 1);
@@ -823,7 +847,7 @@ export default function AdminDashboardClient({
       name: categoryName.trim(),
       slug: categorySlug.trim() || categoryName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'),
       type: categoryType,
-      image: categoryImage.trim() || 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80',
+      image: categoryImage.trim() || '/products/LG/Refrigerator/lg-side-by-side-black.avif',
       description: categoryDescription.trim(),
       subcategories: subcats,
       displayOrder: Number(categoryDisplayOrder) || 0,
@@ -1611,7 +1635,7 @@ export default function AdminDashboardClient({
                               <div className="w-12 h-12 rounded-xl bg-slate-100 overflow-hidden shrink-0 border border-slate-200">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
-                                  src={p.images?.[0] || 'https://images.unsplash.com/photo-1584992236310-6edddc08acff?auto=format&fit=crop&w=200&q=80'}
+                                  src={p.images?.[0] || '/products/LG/Refrigerator/lg-side-by-side-black.avif'}
                                   alt={p.name}
                                   className="w-full h-full object-cover"
                                 />
@@ -3133,7 +3157,7 @@ export default function AdminDashboardClient({
                         type="url"
                         value={newImageUrl}
                         onChange={(e) => setNewImageUrl(e.target.value)}
-                        placeholder="https://images.unsplash.com/..."
+                        placeholder="/products/..."
                         className="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-xs outline-none"
                       />
                       <button
@@ -3339,7 +3363,7 @@ export default function AdminDashboardClient({
                   type="url"
                   value={categoryImage}
                   onChange={(e) => setCategoryImage(e.target.value)}
-                  placeholder="https://images.unsplash.com/..."
+                  placeholder="/products/..."
                   className="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-xs outline-none"
                 />
               </div>

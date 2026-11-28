@@ -18,9 +18,9 @@ export default function FeaturedProductsSection({ products }: FeaturedProductsSe
     if (activeTab === 'new_arrivals') return p.stock > 0;
     if (activeTab === 'top_rated') return p.rating >= 4.8;
     return true;
-  }).slice(0, 5);
+  }).slice(0, 10);
 
-  const displayList = filteredProducts.length >= 4 ? filteredProducts : products.slice(0, 5);
+  const displayList = filteredProducts.length >= 4 ? filteredProducts : products.slice(0, 10);
 
   return (
     <section className="py-10 sm:py-14 bg-[#FDFDFD] border-b border-[#E2EBF2]">

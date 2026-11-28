@@ -11,28 +11,36 @@ interface BrandShowcaseProps {
 
 export default function BrandShowcase({ brands }: BrandShowcaseProps) {
   const brandList = brands && brands.length > 0 ? brands : [
-    { _id: '1', name: 'Samsung', slug: 'samsung' },
-    { _id: '2', name: 'LG', slug: 'lg' },
-    { _id: '3', name: 'Sony', slug: 'sony' },
-    { _id: '4', name: 'Bosch', slug: 'bosch' },
-    { _id: '5', name: 'Whirlpool', slug: 'whirlpool' },
-    { _id: '6', name: 'Royal Teak', slug: 'royal-teak' },
-    { _id: '7', name: 'Nilkamal', slug: 'nilkamal' },
-    { _id: '8', name: 'Daikin', slug: 'daikin' },
+    { _id: '1', name: 'LG', slug: 'lg' },
+    { _id: '2', name: 'Samsung', slug: 'samsung' },
+    { _id: '3', name: 'IFB', slug: 'ifb' },
+    { _id: '4', name: 'Whirlpool', slug: 'whirlpool' },
+    { _id: '5', name: 'Bosch', slug: 'bosch' },
+    { _id: '6', name: 'Sony', slug: 'sony' },
+    { _id: '7', name: 'Godrej', slug: 'godrej' },
+    { _id: '8', name: 'Haier', slug: 'haier' },
+    { _id: '9', name: 'Daikin', slug: 'daikin' },
+    { _id: '10', name: 'Voltas', slug: 'voltas' },
+    { _id: '11', name: 'Royal Teak', slug: 'royal-teak' },
+    { _id: '12', name: 'Nilkamal', slug: 'nilkamal' },
   ];
 
   // Tripled list for seamless infinite circular one-by-one sliding
   const loopBrands = [...brandList, ...brandList, ...brandList];
 
   const specialties: Record<string, string> = {
-    Samsung: '4K QLED TVs & Double Door Fridges',
-    LG: 'Direct Drive Washers & French Door Fridges',
-    Sony: 'Bravia OLED TVs & Cinematic Audio',
+    LG: 'Direct Drive Washers, Inverter ACs & OLED TVs',
+    Samsung: 'WindFree ACs, Ecobubble Washers & QLED 4K',
+    IFB: 'Steam Washers, Rotisserie Ovens & FastCool ACs',
+    Whirlpool: 'Intellifresh 3-Door Fridges & Stainwash',
     Bosch: 'German Front-Load Washers & Dishwashers',
-    Whirlpool: 'Intellifresh Refrigerators',
+    Sony: 'Bravia OLED TVs & Cinematic Audio',
+    Godrej: 'Nano Shield Inverter Refrigerators',
+    Haier: 'Bottom Mounted Refrigerators & Dual Fan',
+    Daikin: 'Inverter Climate Control & Split ACs',
+    Voltas: 'Adjustable Inverter Split ACs',
     'Royal Teak': 'Solid Living Sofas, Dining & Beds',
     Nilkamal: 'Ergonomic Living & Study Furniture',
-    Daikin: 'Inverter Climate Control & Split ACs',
   };
 
   const containerRef = useRef<HTMLDivElement>(null);

@@ -33,17 +33,22 @@ const ProductCard = React.memo(function ProductCard({ product }: ProductCardProp
     toggleWishlist(product);
   };
 
-  const fallbackImage =
+  const defaultProductImage =
     product.category === 'furniture'
-      ? '/banners/portrait-furniture.jpg'
-      : '/banners/portrait-appliances.jpg';
-  const [imgSrc, setImgSrc] = useState(product.images?.[0] || fallbackImage);
+      ? '/products/Whirlpool/Refrigerator/imgi_136_NEO-SP278-PRM-Wine-Velvet-2s_Front.jpg'
+      : '/products/LG/Refrigerator/lg-side-by-side-black.avif';
+
+  // Strictly prioritize authentic product images from /products/ folder
+  const initialImage =
+    product.images?.find((img) => img && typeof img === 'string' && img.startsWith('/products/')) ||
+    defaultProductImage;
+
+  const [imgSrc, setImgSrc] = useState(initialImage);
 
   React.useEffect(() => {
-    if (product.images?.[0]) {
-      setImgSrc(product.images[0]);
-    }
-  }, [product.images]);
+    const validImg = product.images?.find((img) => img && typeof img === 'string' && img.startsWith('/products/'));
+    setImgSrc(validImg || defaultProductImage);
+  }, [product.images, defaultProductImage]);
 
   return (
     <div className="group bg-white rounded-2xl border border-slate-200/90 hover:border-[#0097F3] transition-all duration-300 flex flex-col justify-between overflow-hidden relative shadow-2xs hover:shadow-lg hover:-translate-y-0.5">
@@ -74,7 +79,11 @@ const ProductCard = React.memo(function ProductCard({ product }: ProductCardProp
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 250px"
             loading="lazy"
-            onError={() => setImgSrc(fallbackImage)}
+            onError={() => {
+              if (imgSrc !== defaultProductImage) {
+                setImgSrc(defaultProductImage);
+              }
+            }}
             className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         </Link>
