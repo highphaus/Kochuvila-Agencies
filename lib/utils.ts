@@ -30,7 +30,7 @@ export function generateWhatsAppEnquiryLink(product: {
   sku?: string;
 }): string {
   const phone = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919745111141';
-  const url = typeof window !== 'undefined' ? `${window.location.origin}/product/${product.slug}` : `https://kochuvilaagencies.com/product/${product.slug}`;
+  const url = typeof window !== 'undefined' ? `${window.location.origin}/product/${product.slug}` : `https://www.kochuvilaagencies.com/product/${product.slug}`;
   
   const text = `Hello Kochuvila Agencies,\n\nI am interested in:\n*${product.name}*\nPrice: ${formatINR(product.price)}${product.sku ? `\nSKU: ${product.sku}` : ''}\n\nProduct Link: ${url}\n\nPlease let me know the availability, current offers, and delivery details.`;
 

@@ -23,12 +23,34 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: ProductPageProps) {
   const product = await fetchProductBySlug(params.slug);
+  const siteUrl = 'https://www.kochuvilaagencies.com';
   if (!product) {
-    return { title: 'Product Not Found | Kochuvila Agencies' };
+    return {
+      metadataBase: new URL(siteUrl),
+      title: 'Product Not Found | Kochuvila Agencies',
+      robots: { index: false, follow: false },
+    };
   }
+  const canonicalUrl = `${siteUrl}/product/${product.slug}`;
+  const title = `${product.name} | Kochuvila Agencies Kerala`;
+  const description = `${product.brand} - ${product.description.slice(0, 150)}... Buy with authorized warranty & Kerala delivery.`;
   return {
-    title: `${product.name} | Kochuvila Agencies Kerala`,
-    description: `${product.brand} - ${product.description.slice(0, 150)}... Buy with authorized warranty & Kerala delivery.`,
+    metadataBase: new URL(siteUrl),
+    title,
+    description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    openGraph: {
+      url: canonicalUrl,
+      title,
+      description,
+      siteName: 'Kochuvila Agencies',
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
   };
 }
 

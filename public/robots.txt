@@ -2,6 +2,17 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+Disallow: /login
+Disallow: /register
+Disallow: /signup
+Disallow: /orders
+Disallow: /my-orders
+Disallow: /order-success
+Disallow: /wishlist
+Disallow: /api/
 
 # Sitemap
 Sitemap: https://www.kochuvilaagencies.com/sitemap.xml

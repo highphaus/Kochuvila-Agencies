@@ -9,6 +9,7 @@ import FrequentlyBoughtTogether from '@/components/FrequentlyBoughtTogether';
 import ProductReviews from '@/components/ProductReviews';
 import { Product } from '@/types';
 import { SAMPLE_PRODUCTS } from '@/lib/data/sample-data';
+import { applySeoMetadata } from '@/src/components/SeoManager';
 
 export default function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -29,9 +30,24 @@ export default function ProductDetailPage() {
 
   useEffect(() => {
     if (product) {
-      document.title = `${product.name} | Kochuvila Home & Living`;
+      const description = product.description
+        ? `${product.brand} - ${product.description.slice(0, 150)}`
+        : `Buy ${product.name} at Kochuvila Agencies Kerala with official manufacturer warranty.`;
+      applySeoMetadata({
+        title: `${product.name} | Kochuvila Agencies Kerala`,
+        description,
+        canonicalPath: `/product/${product.slug}`,
+        indexable: product.isPublished !== false,
+        ogImage: product.images?.[0],
+      });
+    } else if (!loading) {
+      applySeoMetadata({
+        title: 'Product Not Found | Kochuvila Agencies',
+        description: 'The requested product could not be found at Kochuvila Agencies.',
+        indexable: false,
+      });
     }
-  }, [product]);
+  }, [product, loading]);
 
   const loadProductDetail = (isMounted: () => boolean) => {
     if (!cleanSlug) return;

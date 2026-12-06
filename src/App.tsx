@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Layout from '@/src/components/Layout';
+import SeoManager from '@/src/components/SeoManager';
 import HomePage from '@/src/pages/HomePage';
 import ProductsPage from '@/src/pages/ProductsPage';
 import ProductDetailPage from '@/src/pages/ProductDetailPage';
@@ -32,6 +33,7 @@ function ScrollToTop() {
 export default function App() {
   return (
     <>
+      <SeoManager />
       <ScrollToTop />
       <Routes>
         <Route element={<Layout />}>
