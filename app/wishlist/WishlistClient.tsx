@@ -86,8 +86,8 @@ export default function WishlistClient() {
             {items.map((product) => {
               const fallbackImage =
                 product.category === 'furniture'
-                  ? '/banners/portrait-furniture.jpg'
-                  : '/banners/portrait-appliances.jpg';
+                  ? '/banners/FURNITURE FINAL.jpg'
+                  : '/banners/HOME APPLIANCES FINAL.jpg';
               const imageSrc = product.images?.[0] || fallbackImage;
 
               return (

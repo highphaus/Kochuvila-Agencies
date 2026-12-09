@@ -3,64 +3,44 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 
 interface MobileSlide {
   id: string;
-  badge: string;
-  badgeBg: string;
-  badgeText: string;
-  title: string;
-  subtitle: string;
-  ctaText: string;
+  alt: string;
   href: string;
   imageSrc: string;
 }
 
 const MOBILE_HERO_SLIDES: MobileSlide[] = [
   {
-    id: 'slide-festival',
-    badge: 'Kerala Festive Deals',
-    badgeBg: 'bg-amber-400',
-    badgeText: 'text-amber-950',
-    title: 'Grand Appliance Festival',
-    subtitle: 'Up to 45% OFF on LG, Samsung & Whirlpool',
-    ctaText: 'Shop Appliances',
+    id: 'slide-home-appliances',
+    alt: 'Home Appliances — For a smarter, more comfortable home',
     href: '/appliances',
-    imageSrc: '/banners/hero-kochuvila-home.jpg',
+    imageSrc: '/banners/HOME APPLIANCES FINAL.jpg',
   },
   {
-    id: 'slide-teak',
-    badge: '100% Solid Malabar Teak',
-    badgeBg: 'bg-emerald-500',
-    badgeText: 'text-white',
-    title: 'Handcrafted Teak Living',
-    subtitle: 'Authentic Sofas, Hydraulic Beds & Dining Suites',
-    ctaText: 'Explore Teakwood',
+    id: 'slide-furniture',
+    alt: 'Furnitures — Everything your home needs',
     href: '/furniture',
-    imageSrc: '/banners/hero-living.jpg',
+    imageSrc: '/banners/FURNITURE FINAL.jpg',
   },
   {
-    id: 'slide-oled',
-    badge: '4K OLED & Cinema',
-    badgeBg: 'bg-[#0097F3]',
-    badgeText: 'text-white',
-    title: 'Sony Bravia & LG OLED',
-    subtitle: 'Dolby Atmos Soundbars with 0% Paperless EMI',
-    ctaText: 'View Smart TVs',
-    href: '/appliances?category=tvs',
-    imageSrc: '/banners/hero-entertainment.jpg',
+    id: 'slide-kitchen',
+    alt: 'Kitchen Appliances — Smart Choices. Better Cooking.',
+    href: '/appliances/kitchen-appliances',
+    imageSrc: '/banners/KITCHEN FINAL.jpg',
   },
   {
-    id: 'slide-cooling',
-    badge: 'Careful Doorstep Unboxing',
-    badgeBg: 'bg-indigo-500',
-    badgeText: 'text-white',
-    title: 'Smart Cooling & Laundry',
-    subtitle: 'Inverter Fridges, Split ACs & Front Load Washers',
-    ctaText: 'Shop Cooling',
-    href: '/appliances?category=refrigerators',
-    imageSrc: '/banners/promo-appliances.jpg',
+    id: 'slide-mattresses',
+    alt: "Mattresses — Comfort and support for a better night's sleep",
+    href: '/furniture/beds',
+    imageSrc: '/banners/KITCHEN FINAL-1.jpg',
+  },
+  {
+    id: 'slide-local-appliances',
+    alt: 'Local Appliances — Everyday essentials for a well-organised home',
+    href: '/appliances',
+    imageSrc: '/banners/LOCAL APPLIANCES FINAL.jpg',
   },
 ];
 
@@ -90,10 +70,8 @@ export default function MobileAmazonHero() {
     if (!touchStartX.current || !touchEndX.current) return;
     const distance = touchStartX.current - touchEndX.current;
     if (distance > 45) {
-      // Swiped left -> next
       setCurrentSlide((prev) => (prev + 1) % MOBILE_HERO_SLIDES.length);
     } else if (distance < -45) {
-      // Swiped right -> prev
       setCurrentSlide((prev) => (prev - 1 + MOBILE_HERO_SLIDES.length) % MOBILE_HERO_SLIDES.length);
     }
     touchStartX.current = null;
@@ -102,10 +80,10 @@ export default function MobileAmazonHero() {
 
   return (
     <div className="w-full bg-[#FAFBFD] pt-2 pb-1">
-      {/* 1. Flipkart-style Framed Banner Carousel */}
+      {/* Clean 16:9 Mobile Banner Carousel without overlaid text */}
       <div className="px-2.5 sm:px-4">
         <div
-          className="relative w-full aspect-[16/9] xs:aspect-[18/9] max-h-[210px] rounded-2xl overflow-hidden select-none bg-slate-900 shadow-sm border border-slate-200/80"
+          className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden select-none bg-[#EBF6FC] shadow-sm border border-slate-200/80"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
@@ -120,67 +98,20 @@ export default function MobileAmazonHero() {
                 }`}
               >
                 <Link href={slide.href} className="block relative w-full h-full">
-                  {/* Hero Background Image */}
                   <Image
                     src={slide.imageSrc}
-                    alt={slide.title}
+                    alt={slide.alt}
                     fill
                     priority={index === 0}
                     sizes="(max-width: 640px) 95vw, 600px"
                     className="object-cover object-center select-none"
                   />
-
-                  {/* Flipkart High Contrast Gradient Overlays */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent" />
-
-                  {/* Banner Content Card */}
-                  <div className="absolute inset-0 p-3.5 sm:p-5 flex flex-col justify-end text-white">
-                    {/* Badge */}
-                    <span
-                      className={`inline-block self-start px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-black uppercase tracking-wider shadow-xs mb-1 ${slide.badgeBg} ${slide.badgeText}`}
-                    >
-                      {slide.badge}
-                    </span>
-
-                    {/* Title */}
-                    <h2 className="text-base sm:text-lg font-black font-display leading-tight drop-shadow-sm text-white line-clamp-1">
-                      {slide.title}
-                    </h2>
-
-                    {/* Subtitle */}
-                    <p className="text-[10px] sm:text-xs text-slate-200 font-medium drop-shadow-xs line-clamp-1 mt-0.5">
-                      {slide.subtitle}
-                    </p>
-
-                    {/* Flipkart Tap CTA */}
-                    <div className="pt-1.5 flex items-center gap-1 text-[11px] font-bold text-amber-300">
-                      <span>{slide.ctaText}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </div>
-                  </div>
                 </Link>
               </div>
             );
           })}
-
-          {/* Centered Slide Indicator Dots (Flipkart Style) */}
-          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-black/40 backdrop-blur-xs px-2 py-0.5 rounded-full">
-            {MOBILE_HERO_SLIDES.map((_, dotIdx) => (
-              <button
-                key={dotIdx}
-                type="button"
-                onClick={() => setCurrentSlide(dotIdx)}
-                aria-label={`Go to slide ${dotIdx + 1}`}
-                className={`rounded-full transition-all duration-300 ${
-                  dotIdx === currentSlide ? 'w-3.5 h-1.5 bg-[#FFE500]' : 'w-1.5 h-1.5 bg-white/60'
-                }`}
-              />
-            ))}
-          </div>
         </div>
       </div>
-
     </div>
   );
 }

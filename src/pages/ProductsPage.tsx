@@ -119,10 +119,10 @@ export default function ProductsPage({ defaultDepartment }: ProductsPageProps) {
     : 'Discover furniture and home appliances for everyday living.';
 
   const bannerImage = isAppliances
-    ? '/banners/promo-appliances.jpg'
+    ? '/banners/HOME APPLIANCES FINAL.jpg'
     : isFurniture
-    ? '/banners/promo-furniture.jpg'
-    : '/banners/hero-living.jpg';
+    ? '/banners/FURNITURE FINAL.jpg'
+    : '/banners/KITCHEN FINAL.jpg';
 
   const filterCategories = categories.filter((c) => {
     if (isAppliances) return c.type === 'appliances';

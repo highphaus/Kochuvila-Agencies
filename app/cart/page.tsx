@@ -253,8 +253,8 @@ export default function CartPage() {
                 {items.map(({ product, quantity }) => {
                   const fallbackImage =
                     product.category === 'furniture'
-                      ? '/banners/portrait-furniture.jpg'
-                      : '/banners/portrait-appliances.jpg';
+                      ? '/banners/FURNITURE FINAL.jpg'
+                      : '/banners/HOME APPLIANCES FINAL.jpg';
                   const itemImg =
                     product.images && product.images.length > 0 && product.images[0]
                       ? product.images[0]
@@ -408,8 +408,8 @@ export default function CartPage() {
                               product.images && product.images.length > 0 && product.images[0]
                                 ? product.images[0]
                                 : product.category === 'furniture'
-                                ? '/banners/portrait-furniture.jpg'
-                                : '/banners/portrait-appliances.jpg'
+                                ? '/banners/FURNITURE FINAL.jpg'
+                                : '/banners/HOME APPLIANCES FINAL.jpg'
                             }
                             alt={product.name}
                             fill

@@ -786,8 +786,8 @@ export default function CheckoutPage() {
                   {items.map(({ product, quantity }) => {
                     const fallbackImg =
                       product.category === 'furniture'
-                        ? '/banners/portrait-furniture.jpg'
-                        : '/banners/portrait-appliances.jpg';
+                        ? '/banners/FURNITURE FINAL.jpg'
+                        : '/banners/HOME APPLIANCES FINAL.jpg';
                     const itemImg =
                       product.images && product.images.length > 0 && product.images[0]
                         ? product.images[0]

@@ -112,7 +112,7 @@ export default function ShowroomExperience() {
         displayPhone: '+91 97451 11141',
         secondaryPhone: '+91 99722 23065',
         mapsUrl: 'https://share.google/q4d6GZbN1tKeH5T91',
-        exteriorImage: '/banners/hero-living.jpg',
+        exteriorImage: '/banners/FURNITURE FINAL.jpg',
         distanceHighlights: [
           { place: 'Pangode Junction', time: '2 mins' },
           { place: 'Nedumangad Town', time: '18 mins' },
@@ -133,7 +133,7 @@ export default function ShowroomExperience() {
         displayPhone: '+91 99722 23065',
         secondaryPhone: '+91 97451 11141',
         mapsUrl: 'https://maps.google.com/?q=Kochuvila+Agencies+Kallara+Trivandrum',
-        exteriorImage: '/banners/hero-kochuvila-home.jpg',
+        exteriorImage: '/banners/HOME APPLIANCES FINAL.jpg',
         distanceHighlights: [
           { place: 'Kallara Market Junction', time: '1 min' },
           { place: 'Kilimanoor', time: '14 mins' },
@@ -152,7 +152,7 @@ export default function ShowroomExperience() {
       title: '4K Home Theatre & Audio Studio',
       badge: 'Live AV Demos',
       desc: 'Experience Sony Bravia, LG OLED, and Dolby Atmos audio setups in a real living room acoustic environment.',
-      image: '/banners/hero-entertainment.jpg',
+      image: '/banners/HOME APPLIANCES FINAL.jpg',
       icon: Tv,
       brandBadges: ['Sony Bravia XR', 'LG OLED evo', 'Samsung Neo QLED', 'Dolby Atmos 7.1.4'],
       features: [
@@ -167,7 +167,7 @@ export default function ShowroomExperience() {
       title: 'Solid Teak Furniture Lounge',
       badge: 'Hardwood Touch Lab',
       desc: 'Inspect genuine seasoned Malabar teak sofas, hydraulic beds, and dining suites. Touch the grain finishes firsthand.',
-      image: '/banners/portrait-furniture.jpg',
+      image: '/banners/FURNITURE FINAL.jpg',
       icon: Armchair,
       brandBadges: ['100% Solid Malabar Teak', 'Pneumatic Hydraulic Beds', 'Bespoke Carpentry'],
       features: [
@@ -182,7 +182,7 @@ export default function ShowroomExperience() {
       title: 'Smart Cooling & Kitchen Gallery',
       badge: 'Live Appliance Floor',
       desc: 'Test multi-door refrigerator interior capacities, inverter cooling whisper levels, and front-load washer cycles.',
-      image: '/banners/promo-appliances.jpg',
+      image: '/banners/KITCHEN FINAL.jpg',
       icon: Volume2,
       brandBadges: ['French Door Refrigerators', 'Whisper Inverter Tech', 'Gesture Hob & Chimneys'],
       features: [
@@ -197,7 +197,7 @@ export default function ShowroomExperience() {
       title: 'Ergonomic Sleep & Mattress Studio',
       badge: 'Sleep Science Hub',
       desc: 'Test authentic orthopedic pocket spring, memory foam, and 100% natural Kerala latex mattresses before buying.',
-      image: '/banners/portrait-bedroom.jpg',
+      image: '/banners/KITCHEN FINAL-1.jpg',
       icon: Sparkles,
       brandBadges: ['Zero Partner Disturbance', '100% Natural Kerala Latex', '10-Year Sag Warranty'],
       features: [

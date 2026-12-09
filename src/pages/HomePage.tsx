@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import HeroBanner from '@/components/HeroBanner';
-import MobileAmazonHero from '@/components/MobileAmazonHero';
 import FeaturedProductsSection from '@/components/FeaturedProductsSection';
 import PromoBanners from '@/components/PromoBanners';
 import BrandShowcase from '@/components/BrandShowcase';
@@ -74,13 +73,8 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-[#FDFDFD]">
-      {/* 1. HERO SECTION (Desktop Only Carousel + Trust Bar) */}
+      {/* 1. HERO SECTION (All Devices: Mobile, Tablet & Desktop) */}
       <HeroBanner />
-
-      {/* FLIPKART-STYLE FRAMED HERO CAROUSEL (Smaller Devices Only) */}
-      <div className="block md:hidden">
-        <MobileAmazonHero />
-      </div>
 
       {/* 2. FEATURED PRODUCTS (Best Sellers, New Arrivals, Top Rated) */}
       <FeaturedProductsSection products={featuredProducts} />

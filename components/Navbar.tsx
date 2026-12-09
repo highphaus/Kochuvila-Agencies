@@ -327,7 +327,7 @@ export default function Navbar() {
       {/* 
         ========================================================================
         2. DESKTOP / TABLET HEADER (Hidden on mobile phones, shown on md+):
-        - Full enterprise mega-menu desktop navbar
+        - Always visible sticky enterprise mega-menu desktop navbar
         ========================================================================
       */}
       <header className="hidden md:block sticky top-0 z-50 bg-[#FDFDFD]/95 backdrop-blur-md shadow-2xs transition-all duration-200 border-b border-[#E2EBF2]/80 safe-top">
