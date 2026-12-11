@@ -1,5 +1,18 @@
 import { Product, Category, Brand, Order, Coupon, StoreSettings } from '@/types';
 import { SAMPLE_PRODUCTS, SAMPLE_CATEGORIES, SAMPLE_BRANDS, SAMPLE_COUPONS } from './data/sample-data';
+import { useAuthStore } from '@/store/authStore';
+
+function getAuthHeaders(includeContentType = false): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (includeContentType) headers['Content-Type'] = 'application/json';
+  if (typeof window !== 'undefined') {
+    const token = useAuthStore.getState().token;
+    if (token && token !== 'demo-jwt-token') {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+  }
+  return headers;
+}
 
 export const API_BASE =
   typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
@@ -177,7 +190,10 @@ async function fetchWithFallback<T>(url: string, getFallback: () => T): Promise<
     const res = await fetch(url, {
       signal: controller.signal,
       cache: 'no-store',
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' },
+      headers: {
+        ...getAuthHeaders(true),
+        'Cache-Control': 'no-cache',
+      },
     });
     clearTimeout(timeoutId);
 
@@ -398,7 +414,7 @@ export async function fetchStoreSettings(): Promise<StoreSettings> {
 export async function updateStoreSettings(settings: Partial<StoreSettings>): Promise<StoreSettings> {
   const res = await fetch(`${API_BASE}/settings`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getAuthHeaders(true),
     body: JSON.stringify(settings),
   });
   const data = await res.json();

@@ -68,8 +68,8 @@ export default function TodaysDealsSection({ products }: TodaysDealsSectionProps
             const isAdded = !!addedIds[product._id];
             const fallbackImage =
               product.category === 'furniture'
-                ? '/banners/FURNITURE FINAL.jpg'
-                : '/banners/HOME APPLIANCES FINAL.jpg';
+                ? '/banners/Laptop/FURNITURE FINAL.jpg'
+                : '/banners/Laptop/HOME APPLIANCES FINAL.jpg';
 
             return (
               <div

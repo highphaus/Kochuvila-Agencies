@@ -324,9 +324,9 @@ export default function ProductReviews({ productName, initialRating, initialCoun
                   <span>{r.rating}</span>
                   <Star className="w-3 h-3 fill-white" />
                 </div>
-                <h4 className="font-bold text-black text-xs sm:text-sm">
+                <h3 className="font-bold text-black text-xs sm:text-sm">
                   {r.title}
-                </h4>
+                </h3>
               </div>
 
               <span className="text-[11px] text-slate-400">{r.date}</span>

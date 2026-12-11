@@ -70,7 +70,7 @@ export default function AboutPage() {
             <div className="lg:col-span-5 relative">
               <div className="relative rounded-2xl overflow-hidden aspect-[4/3] shadow-lg border border-[#E2EBF2]">
                 <Image
-                  src="/banners/FURNITURE FINAL.jpg"
+                  src="/banners/Laptop/FURNITURE FINAL.jpg"
                   alt="Kochuvila Showroom Display in Trivandrum"
                   fill
                   className="object-cover object-center"

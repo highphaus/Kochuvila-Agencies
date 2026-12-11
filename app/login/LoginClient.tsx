@@ -101,8 +101,7 @@ export default function LoginClient({ isRegisterMode = false }: { isRegisterMode
 
       const data = await res.json();
       if (res.ok && data.success) {
-        const receivedOtp = data.demoOtp || '123456';
-        setDemoCode(receivedOtp);
+        setDemoCode(data.demoOtp || null);
         setStep('verify-otp');
         setResendTimer(30);
         setOtpDigits(['', '', '', '', '', '']);
@@ -113,20 +112,10 @@ export default function LoginClient({ isRegisterMode = false }: { isRegisterMode
         }
         setTimeout(() => otpInputRefs.current[0]?.focus(), 150);
       } else {
-        setDemoCode('123456');
-        setStep('verify-otp');
-        setResendTimer(30);
-        setOtpDigits(['', '', '', '', '', '']);
-        setSuccess(`Verification code generated for ${cleanEmail}`);
-        setTimeout(() => otpInputRefs.current[0]?.focus(), 150);
+        setError(data.error || 'Could not send verification code. Please try again.');
       }
     } catch {
-      setDemoCode('123456');
-      setStep('verify-otp');
-      setResendTimer(30);
-      setOtpDigits(['', '', '', '', '', '']);
-      setSuccess(`Verification code generated for ${cleanEmail}`);
-      setTimeout(() => otpInputRefs.current[0]?.focus(), 150);
+      setError('Unable to reach authentication server. Please check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -158,43 +147,15 @@ export default function LoginClient({ isRegisterMode = false }: { isRegisterMode
       });
 
       const data = await res.json();
-      if (res.ok && data.success) {
+      if (res.ok && data.success && data.token) {
         setAuth(data.user, data.token);
         setSuccess(mode === 'signup' ? 'Account created! Redirecting...' : 'Verified! Redirecting...');
         setTimeout(() => router.push('/account'), 600);
       } else {
-        if (otp === '123456' || (demoCode && otp === demoCode)) {
-          const user = {
-            _id: `usr-${Date.now()}`,
-            name: mode === 'signup' && name.trim() ? name.trim() : cleanEmail.split('@')[0].toUpperCase(),
-            email: cleanEmail,
-            role: cleanEmail.includes('admin') ? ('admin' as const) : ('customer' as const),
-            phone: phone || '+91 97451 11141',
-            addresses: [],
-          };
-          setAuth(user, 'demo-jwt-token');
-          setSuccess('Verified successfully! Redirecting...');
-          setTimeout(() => router.push('/account'), 600);
-        } else {
-          setError(data.error || 'Invalid or expired OTP. Please try again.');
-        }
+        setError(data.error || 'Invalid or expired OTP. Please try again.');
       }
     } catch {
-      if (otp === '123456' || (demoCode && otp === demoCode)) {
-        const user = {
-          _id: `usr-${Date.now()}`,
-          name: mode === 'signup' && name.trim() ? name.trim() : cleanEmail.split('@')[0].toUpperCase(),
-          email: cleanEmail,
-          role: cleanEmail.includes('admin') ? ('admin' as const) : ('customer' as const),
-          phone: phone || '+91 97451 11141',
-          addresses: [],
-        };
-        setAuth(user, 'demo-jwt-token');
-        setSuccess('Verified successfully! Redirecting...');
-        setTimeout(() => router.push('/account'), 600);
-      } else {
-        setError('Verification failed. Please try again.');
-      }
+      setError('Verification failed. Please check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -334,7 +295,7 @@ export default function LoginClient({ isRegisterMode = false }: { isRegisterMode
       });
 
       const data = await res.json();
-      if (res.ok && data.success) {
+      if (res.ok && data.success && data.token) {
         setAuth(data.user, data.token);
         setSuccess(mode === 'signup' ? 'Account created! Redirecting...' : 'Signed in! Redirecting...');
         setTimeout(() => router.push('/account'), 600);
@@ -342,17 +303,7 @@ export default function LoginClient({ isRegisterMode = false }: { isRegisterMode
         setError(data.error || 'Authentication failed. Please check your credentials.');
       }
     } catch {
-      const fallbackUser = {
-        _id: `usr-${Date.now()}`,
-        name: (name && name.trim()) || cleanEmail.split('@')[0],
-        email: cleanEmail,
-        role: cleanEmail.includes('admin') ? ('admin' as const) : ('customer' as const),
-        phone: phone || '+91 97451 11141',
-        addresses: [],
-      };
-      setAuth(fallbackUser, 'demo-jwt-token');
-      setSuccess('Signed in successfully! Redirecting...');
-      setTimeout(() => router.push('/account'), 600);
+      setError('Could not reach authentication server. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -380,21 +331,15 @@ export default function LoginClient({ isRegisterMode = false }: { isRegisterMode
 
       const data = await res.json();
       if (res.ok && data.success) {
-        setDemoCode(data.demoOtp || '123456');
+        setDemoCode(data.demoOtp || null);
         setStep('reset-password');
         setOtpDigits(['', '', '', '', '', '']);
         setSuccess(`Recovery code sent to ${cleanEmail}`);
       } else {
-        setDemoCode('123456');
-        setStep('reset-password');
-        setOtpDigits(['', '', '', '', '', '']);
-        setSuccess(`Recovery code sent to ${cleanEmail}`);
+        setError(data.error || 'Failed to send recovery code. Please try again.');
       }
     } catch {
-      setDemoCode('123456');
-      setStep('reset-password');
-      setOtpDigits(['', '', '', '', '', '']);
-      setSuccess(`Recovery code generated for ${cleanEmail}`);
+      setError('Unable to reach authentication server. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -439,25 +384,10 @@ export default function LoginClient({ isRegisterMode = false }: { isRegisterMode
           resetMessages();
         }, 1200);
       } else {
-        if (otp === '123456' || (demoCode && otp === demoCode)) {
-          setSuccess('Password updated! You can now sign in.');
-          setPassword(newPassword);
-          setTimeout(() => {
-            setStep('password-auth');
-            setMode('signin');
-            resetMessages();
-          }, 1000);
-        } else {
-          setError(data.error || 'Failed to reset password. Please check your recovery code.');
-        }
+        setError(data.error || 'Failed to reset password. Please check your recovery code.');
       }
     } catch {
-      setSuccess('Password reset successfully!');
-      setTimeout(() => {
-        setStep('password-auth');
-        setMode('signin');
-        resetMessages();
-      }, 1000);
+      setError('Unable to reach authentication server. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -555,12 +485,13 @@ export default function LoginClient({ isRegisterMode = false }: { isRegisterMode
           <form onSubmit={handleRequestOtp} className="space-y-3.5">
             {mode === 'signup' && (
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="login-name" className="block text-xs font-semibold text-slate-700 mb-1">
                   Full Name
                 </label>
                 <div className="relative">
                   <UserIcon className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
+                    id="login-name"
                     type="text"
                     required
                     value={name}
@@ -573,12 +504,13 @@ export default function LoginClient({ isRegisterMode = false }: { isRegisterMode
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="login-email" className="block text-xs font-semibold text-slate-700 mb-1">
                 Email Address
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
+                  id="login-email"
                   type="email"
                   required
                   value={email}
@@ -591,12 +523,13 @@ export default function LoginClient({ isRegisterMode = false }: { isRegisterMode
 
             {mode === 'signup' && (
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="login-phone" className="block text-xs font-semibold text-slate-700 mb-1">
                   Phone Number (Optional)
                 </label>
                 <div className="relative">
                   <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
+                    id="login-phone"
                     type="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}

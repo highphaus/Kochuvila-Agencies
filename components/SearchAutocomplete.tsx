@@ -177,13 +177,14 @@ export default function SearchAutocomplete({
           type="text"
           autoFocus={autoFocus}
           value={query}
+          aria-label="Search appliances, furniture and more"
           onFocus={() => setIsOpen(true)}
           onChange={(e) => {
             setQuery(e.target.value);
             setIsOpen(true);
           }}
           placeholder="Search appliances, furniture and more"
-          className="w-full bg-[#f4f9fd] border border-brand-border text-slate-900 text-xs sm:text-sm rounded-full pl-10 pr-24 py-2 sm:py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-primary/30 focus:border-brand-primary transition-all placeholder:text-[11px] sm:placeholder:text-[12px] placeholder:text-slate-400 placeholder:font-normal placeholder:tracking-tight font-medium"
+          className="w-full min-w-0 bg-[#f4f9fd] border border-brand-border text-slate-900 text-xs sm:text-sm rounded-full pl-10 pr-24 py-2 sm:py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-primary/30 focus:border-brand-primary transition-all placeholder:text-[11px] sm:placeholder:text-[12px] placeholder:text-slate-400 placeholder:font-normal placeholder:tracking-tight font-medium"
         />
 
         {query && (

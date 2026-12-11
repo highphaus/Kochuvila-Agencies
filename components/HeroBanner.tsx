@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface HeroSlide {
@@ -15,31 +14,31 @@ interface HeroSlide {
 const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'home-appliances',
-    imageSrc: '/banners/HOME APPLIANCES FINAL.jpg',
+    imageSrc: '/banners/Laptop/HOME APPLIANCES FINAL.jpg',
     imageAlt: 'Home Appliances — For a smarter, more comfortable home',
     href: '/appliances',
   },
   {
     id: 'furniture',
-    imageSrc: '/banners/FURNITURE FINAL.jpg',
+    imageSrc: '/banners/Laptop/FURNITURE FINAL.jpg',
     imageAlt: 'Furnitures — Everything your home needs',
     href: '/furniture',
   },
   {
     id: 'kitchen-appliances',
-    imageSrc: '/banners/KITCHEN FINAL.jpg',
+    imageSrc: '/banners/Laptop/KITCHEN FINAL.jpg',
     imageAlt: 'Kitchen Appliances — Smart Choices. Better Cooking.',
     href: '/appliances/kitchen-appliances',
   },
   {
     id: 'mattresses',
-    imageSrc: '/banners/KITCHEN FINAL-1.jpg',
+    imageSrc: '/banners/Laptop/MATTRESSES.jpg',
     imageAlt: "Mattresses — Comfort and support for a better night's sleep",
     href: '/furniture/beds',
   },
   {
     id: 'local-appliances',
-    imageSrc: '/banners/LOCAL APPLIANCES FINAL.jpg',
+    imageSrc: '/banners/Laptop/LOCAL APPLIANCES FINAL.jpg',
     imageAlt: 'Local Appliances — Everyday essentials for a well-organised home',
     href: '/appliances',
   },
@@ -125,21 +124,19 @@ export default function HeroBanner() {
     <section className="block w-full bg-[#FDFDFD] border-b border-[#E2EBF2] select-none">
       {/*
         Main Hero Carousel Canvas:
-        - Visible on all devices (16:9 full-width on mobile/tablet, single-screen fit on desktop)
-        - Pure full-bleed image banners without overlaid text or dots
-        - Continuous infinite loop auto-scrolling with smooth forward slide animation
-        - Left & Right navigation controls + touch swipe
+        - Uses only /banners/Laptop/ (1920x742) images
+        - Renders full natural aspect ratio (w-full h-auto) with zero top or bottom cropping
       */}
       <div
         id="hero-section-viewport"
-        className="relative w-full aspect-[16/9] md:aspect-auto md:h-[min(calc(100dvh-5rem-1px),62vw)] overflow-hidden bg-[#EBF6FC]"
+        className="relative w-full overflow-hidden bg-[#EBF6FC]"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
         {/* Horizontal Sliding Track with Seamless Infinite Loop */}
         <div
-          className={`flex h-full w-full ${
+          className={`flex items-start w-full ${
             isTransitioning ? 'transition-transform duration-700 ease-out will-change-transform' : ''
           }`}
           style={{ transform: `translateX(-${currentIndex * 100}%)` }}
@@ -150,16 +147,14 @@ export default function HeroBanner() {
               key={slide.uniqueKey}
               href={slide.href}
               aria-label={slide.imageAlt}
-              className="relative w-full flex-shrink-0 h-full block cursor-pointer"
+              className="relative w-full flex-shrink-0 block cursor-pointer"
             >
-              <Image
+              <img
                 src={slide.imageSrc}
                 alt={slide.imageAlt}
-                fill
-                priority={index <= 1}
-                quality={100}
-                sizes="100vw"
-                className="object-cover object-center select-none"
+                loading={index <= 1 ? 'eager' : 'lazy'}
+                decoding="async"
+                className="w-full h-auto block select-none"
               />
             </Link>
           ))}

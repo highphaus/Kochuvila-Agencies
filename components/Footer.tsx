@@ -51,9 +51,9 @@ export default function Footer() {
           <div className="lg:col-span-5 grid grid-cols-2 gap-6 sm:gap-8">
             {/* Quick Links */}
             <div className="space-y-3">
-              <h4 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider font-display border-b border-[#102A45]/80 pb-2">
+              <h2 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider font-display border-b border-[#102A45]/80 pb-2">
                 Quick Links
-              </h4>
+              </h2>
               <ul className="space-y-2 text-xs">
                 <li>
                   <Link href="/" className="hover:text-[#9FD8F1] transition-colors flex items-center gap-1 group">
@@ -96,9 +96,9 @@ export default function Footer() {
 
             {/* Customer Service */}
             <div className="space-y-3">
-              <h4 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider font-display border-b border-[#102A45]/80 pb-2">
+              <h2 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider font-display border-b border-[#102A45]/80 pb-2">
                 Customer Care
-              </h4>
+              </h2>
               <ul className="space-y-2 text-xs">
                 <li>
                   <Link href="/faq" className="hover:text-[#9FD8F1] transition-colors flex items-center gap-1 group">
@@ -142,9 +142,9 @@ export default function Footer() {
 
           {/* Col 4: Get In Touch (3 cols on desktop) */}
           <div className="lg:col-span-3 space-y-3.5">
-            <h4 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider font-display border-b border-[#102A45]/80 pb-2">
+            <h2 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider font-display border-b border-[#102A45]/80 pb-2">
               Showroom &amp; Contact
-            </h4>
+            </h2>
             <div className="space-y-3 text-xs text-[#94A3B8]">
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#9FD8F1] shrink-0 mt-0.5" />

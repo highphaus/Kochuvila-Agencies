@@ -57,9 +57,9 @@ export default function CookieConsent() {
               <Cookie className="w-4 h-4 text-[#9FD8F1]" />
             </div>
             <div>
-              <h4 className="text-xs sm:text-sm font-bold text-white font-display">
+              <h2 className="text-xs sm:text-sm font-bold text-white font-display">
                 Cookie &amp; Privacy Choices
-              </h4>
+              </h2>
               <p className="text-[10px] text-slate-400">
                 Kochuvila Agencies • Trivandrum Showroom
               </p>

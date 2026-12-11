@@ -500,6 +500,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
             <input
               type="text"
               maxLength={6}
+              aria-label="Enter 6-digit Kerala Pincode"
               placeholder="Enter 6-digit Pincode (e.g. 695609)"
               value={pincode}
               onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
@@ -535,9 +536,9 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
         {/* Key Features List */}
         {product.features && product.features.length > 0 && (
           <div className="space-y-2 pt-1">
-            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+            <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
               Key Highlights:
-            </h4>
+            </h2>
             <ul className="space-y-1.5 text-xs text-slate-700">
               {product.features.map((feat, i) => (
                 <li key={i} className="flex items-start gap-2">

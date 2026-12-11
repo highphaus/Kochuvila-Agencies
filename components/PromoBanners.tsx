@@ -24,7 +24,7 @@ const BASE_SLIDES: PromoSlide[] = [
     description: 'Furniture for a better lifestyle. Handcrafted comfort and contemporary living room & bedroom suites.',
     href: '/furniture',
     buttonLabel: 'Explore Furniture',
-    imageSrc: '/banners/FURNITURE FINAL.jpg',
+    imageSrc: '/banners/Laptop/FURNITURE FINAL.jpg',
     imageAlt: 'Living & Bedroom - Comfort for Every Corner',
   },
   {
@@ -34,7 +34,7 @@ const BASE_SLIDES: PromoSlide[] = [
     description: 'Built for everyday convenience. Energy-efficient smart appliances with official warranty and service.',
     href: '/appliances',
     buttonLabel: 'Explore Appliances',
-    imageSrc: '/banners/HOME APPLIANCES FINAL.jpg',
+    imageSrc: '/banners/Laptop/HOME APPLIANCES FINAL.jpg',
     imageAlt: 'Smart Home & Kitchen - Trusted Home Appliances',
   },
 ];

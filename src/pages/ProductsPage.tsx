@@ -119,10 +119,10 @@ export default function ProductsPage({ defaultDepartment }: ProductsPageProps) {
     : 'Discover furniture and home appliances for everyday living.';
 
   const bannerImage = isAppliances
-    ? '/banners/HOME APPLIANCES FINAL.jpg'
+    ? '/banners/Laptop/HOME APPLIANCES FINAL.jpg'
     : isFurniture
-    ? '/banners/FURNITURE FINAL.jpg'
-    : '/banners/KITCHEN FINAL.jpg';
+    ? '/banners/Laptop/FURNITURE FINAL.jpg'
+    : '/banners/Laptop/KITCHEN FINAL.jpg';
 
   const filterCategories = categories.filter((c) => {
     if (isAppliances) return c.type === 'appliances';
@@ -476,6 +476,7 @@ export default function ProductsPage({ defaultDepartment }: ProductsPageProps) {
                 <div className="flex items-center gap-2 text-xs">
                   <span className="text-[#666666] font-medium">Sort by:</span>
                   <select
+                    aria-label="Sort products"
                     value={sort}
                     onChange={(e) => {
                       const newSort = e.target.value;

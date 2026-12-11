@@ -156,6 +156,9 @@ export default function CheckoutPage() {
       paymentStatus?: 'pending' | 'paid';
       paymentMethod?: PaymentMethod;
       notesExtra?: string;
+      razorpay_order_id?: string;
+      razorpay_payment_id?: string;
+      razorpay_signature?: string;
     }
   ) => {
     const finalPaymentMethod = paymentOverrides?.paymentMethod || paymentMethod;
@@ -195,6 +198,9 @@ export default function CheckoutPage() {
       totalAmount: total,
       paymentMethod: finalPaymentMethod,
       paymentStatus: finalPaymentStatus,
+      razorpay_order_id: paymentOverrides?.razorpay_order_id,
+      razorpay_payment_id: paymentOverrides?.razorpay_payment_id,
+      razorpay_signature: paymentOverrides?.razorpay_signature,
       notes: paymentOverrides?.notesExtra
         ? `${formData.notes ? `${formData.notes} | ` : ''}${paymentOverrides.notesExtra}`
         : formData.notes,
@@ -202,11 +208,15 @@ export default function CheckoutPage() {
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 6000);
+    const authToken = useAuthStore.getState().token;
 
     try {
       const res = await fetch(`${API_BASE}/orders`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(authToken && authToken !== 'demo-jwt-token' ? { Authorization: `Bearer ${authToken}` } : {}),
+        },
         body: JSON.stringify(orderPayload),
         signal: controller.signal,
       });
@@ -392,6 +402,9 @@ export default function CheckoutPage() {
               await submitFinalOrder(activeUser, {
                 paymentStatus: 'paid',
                 paymentMethod: 'online',
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
                 notesExtra: `Razorpay Payment ID: ${response.razorpay_payment_id} | Razorpay Order ID: ${response.razorpay_order_id}`,
               });
             } catch (err: any) {
@@ -475,6 +488,9 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="bg-[#f8fbfe] min-h-screen py-16 text-center">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2 font-display">
+          Checkout
+        </h1>
         <p className="text-sm text-slate-600 mb-4">Your cart is currently empty.</p>
         <Link
           href="/products"
@@ -786,8 +802,8 @@ export default function CheckoutPage() {
                   {items.map(({ product, quantity }) => {
                     const fallbackImg =
                       product.category === 'furniture'
-                        ? '/banners/FURNITURE FINAL.jpg'
-                        : '/banners/HOME APPLIANCES FINAL.jpg';
+                        ? '/banners/Laptop/FURNITURE FINAL.jpg'
+                        : '/banners/Laptop/HOME APPLIANCES FINAL.jpg';
                     const itemImg =
                       product.images && product.images.length > 0 && product.images[0]
                         ? product.images[0]

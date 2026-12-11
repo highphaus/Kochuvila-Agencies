@@ -151,9 +151,16 @@ export default function AccountClient() {
   // Load live orders from MongoDB Atlas
   useEffect(() => {
     async function fetchOrders() {
+      if (!token || token === 'demo-jwt-token') {
+        setOrders([]);
+        setOrdersLoading(false);
+        return;
+      }
       setOrdersLoading(true);
       try {
-        const res = await fetch('/api/orders');
+        const res = await fetch('/api/orders', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         if (res.ok) {
           const allOrders = await res.json();
           if (Array.isArray(allOrders)) {
@@ -161,7 +168,7 @@ export default function AccountClient() {
               const userOrders = allOrders.filter(
                 (o) => o.customer?.email?.toLowerCase() === user.email.toLowerCase()
               );
-              setOrders(userOrders.length > 0 ? userOrders : allOrders);
+              setOrders(userOrders);
             } else {
               setOrders(allOrders);
             }
@@ -174,7 +181,7 @@ export default function AccountClient() {
       }
     }
     fetchOrders();
-  }, [user?.email]);
+  }, [user?.email, token]);
 
   // Handle Save Profile to Database
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -357,9 +364,9 @@ export default function AccountClient() {
             />
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900 font-display tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 font-display tracking-tight">
             Sign In to Your Account
-          </h2>
+          </h1>
           <p className="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed font-medium">
             Track your appliance & furniture shipments live across Kerala, view invoices, and manage your delivery addresses.
           </p>

@@ -3,8 +3,11 @@ import AdminDashboardClient from '@/app/admin/AdminDashboardClient';
 import { fetchProducts, fetchOrders, fetchCategories, fetchBrands, fetchStoreSettings } from '@/lib/api';
 import { SAMPLE_PRODUCTS, SAMPLE_CATEGORIES, SAMPLE_BRANDS } from '@/lib/data/sample-data';
 import { Product, Order, Category, Brand, StoreSettings } from '@/types';
+import { useAuthStore } from '@/store/authStore';
 
 export default function AdminPage() {
+  const user = useAuthStore((state) => state.user);
+  const token = useAuthStore((state) => state.token);
   const [products, setProducts] = useState<Product[]>(SAMPLE_PRODUCTS);
   const [orders, setOrders] = useState<Order[]>([]);
   const [categories, setCategories] = useState<Category[]>(SAMPLE_CATEGORIES);
@@ -13,9 +16,10 @@ export default function AdminPage() {
 
   useEffect(() => {
     let isMounted = true;
+    const isAdminSession = Boolean(user && user.role === 'admin' && token && token !== 'demo-jwt-token');
     Promise.all([
       fetchProducts({ limit: 100 }),
-      fetchOrders(),
+      isAdminSession ? fetchOrders() : Promise.resolve([]),
       fetchCategories(),
       fetchBrands(),
       fetchStoreSettings(),

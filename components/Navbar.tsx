@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import {
-  Search,
   ShoppingCart,
   Heart,
   User,
@@ -18,15 +17,6 @@ import {
   CheckCircle2,
   Check,
   Plus,
-  Zap,
-  Armchair,
-  Snowflake,
-  Tv,
-  WashingMachine,
-  Wind,
-  Bed,
-  Utensils,
-  Award,
 } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
@@ -35,73 +25,73 @@ import Logo from './Logo';
 import SearchAutocomplete from './SearchAutocomplete';
 import AuthModal from './AuthModal';
 
-// Mobile Amazon-style Category Discovery (Section 4)
-const MOBILE_CATEGORIES = [
+// Compact visual category strip displayed across mobile, tablet, and desktop
+const NAV_CATEGORIES = [
   {
     name: 'Appliances',
     href: '/appliances',
-    icon: Zap,
-    bg: 'bg-blue-50 text-blue-600 border-blue-200',
+    image: '/banners/Laptop/HOME APPLIANCES FINAL.jpg',
+    fit: 'cover' as const,
   },
   {
     name: 'Furniture',
     href: '/furniture',
-    icon: Armchair,
-    bg: 'bg-amber-50 text-amber-700 border-amber-200',
+    image: '/banners/Laptop/FURNITURE FINAL.jpg',
+    fit: 'cover' as const,
   },
   {
     name: 'Refrigerators',
-    href: '/appliances?category=refrigerators',
-    icon: Snowflake,
-    bg: 'bg-cyan-50 text-cyan-600 border-cyan-200',
+    href: '/appliances/refrigerators',
+    image: '/products/LG/Refrigerator/lg-side-by-side-black.avif',
+    fit: 'contain' as const,
   },
   {
     name: 'Televisions',
-    href: '/appliances?category=tvs',
-    icon: Tv,
-    bg: 'bg-indigo-50 text-indigo-600 border-indigo-200',
+    href: '/appliances/televisions',
+    image: '/products/Samsung/Television/imgi_45_in-oled-s95h-qa55s95hxulxl-thumb-551462223.png',
+    fit: 'contain' as const,
   },
   {
     name: 'Washing Machines',
-    href: '/appliances?category=washing-machines',
-    icon: WashingMachine,
-    bg: 'bg-sky-50 text-sky-600 border-sky-200',
+    href: '/appliances/washing-machines',
+    image: '/products/Samsung/Washing Machine/imgi_41_in-ww8400d-ww12db8b54gstl-thumb-543876715.png',
+    fit: 'contain' as const,
   },
   {
     name: 'Air Conditioners',
-    href: '/appliances?category=air-conditioners',
-    icon: Wind,
-    bg: 'bg-teal-50 text-teal-600 border-teal-200',
+    href: '/appliances/air-conditioners',
+    image: '/banners/Laptop/HOME APPLIANCES FINAL.jpg',
+    fit: 'cover' as const,
   },
   {
     name: 'Kitchen',
-    href: '/appliances?category=kitchen-appliances',
-    icon: Zap,
-    bg: 'bg-emerald-50 text-emerald-600 border-emerald-200',
+    href: '/appliances/kitchen-appliances',
+    image: '/banners/Laptop/KITCHEN FINAL.jpg',
+    fit: 'cover' as const,
   },
   {
     name: 'Sofas',
-    href: '/furniture?category=living-room',
-    icon: Armchair,
-    bg: 'bg-orange-50 text-orange-600 border-orange-200',
+    href: '/furniture/sofas',
+    image: '/banners/Laptop/FURNITURE FINAL.jpg',
+    fit: 'cover' as const,
   },
   {
     name: 'Beds & Mattresses',
-    href: '/furniture?category=bedroom',
-    icon: Bed,
-    bg: 'bg-rose-50 text-rose-600 border-rose-200',
+    href: '/furniture/beds',
+    image: '/banners/Laptop/MATTRESSES.jpg',
+    fit: 'cover' as const,
   },
   {
-    name: 'Tables & Chairs',
-    href: '/furniture?category=dining',
-    icon: Utensils,
-    bg: 'bg-amber-50 text-amber-700 border-amber-200',
+    name: 'Local Appliances',
+    href: '/products',
+    image: '/banners/Laptop/LOCAL APPLIANCES FINAL.jpg',
+    fit: 'cover' as const,
   },
   {
     name: 'Brands',
     href: '/brands',
-    icon: Award,
-    bg: 'bg-purple-50 text-purple-600 border-purple-200',
+    image: '/Logo/kochuvila-logo.png',
+    fit: 'contain' as const,
   },
 ];
 
@@ -282,45 +272,13 @@ export default function Navbar() {
         </div>
 
         {/* Compact Kerala Location Strip */}
-        <div className="flex items-center justify-between px-3 py-1.5 bg-[#0086D9] text-white/95 text-[11px] font-medium border-t border-white/10">
+          <div className="flex items-center justify-between px-3 py-1.5 bg-[#0086D9] text-white/95 text-[11px] font-medium border-t border-white/10">
           <div className="flex items-center gap-1.5 truncate">
             <MapPin className="w-3.5 h-3.5 text-amber-300 shrink-0" />
             <span className="truncate">
               Deliver to {displayCity} {displayPincode}
             </span>
           </div>
-        </div>
-
-        {/* Flipkart's Iconic Circular Category Tray */}
-        <div className="bg-white border-b border-slate-200/90 px-2 py-2.5 overflow-x-auto scrollbar-none flex items-center gap-3">
-          {MOBILE_CATEGORIES.map((cat) => {
-            const Icon = cat.icon;
-            const isSelected = pathname === cat.href || (cat.href !== '/' && pathname.startsWith(cat.href));
-            return (
-              <Link
-                key={cat.name}
-                href={cat.href}
-                className="flex flex-col items-center gap-1 shrink-0 group active:scale-95 transition-transform"
-              >
-                <div
-                  className={`w-12 h-12 rounded-full flex items-center justify-center p-2.5 transition-all shadow-2xs border ${
-                    isSelected
-                      ? 'bg-[#EBF6FC] border-[#0097F3] ring-2 ring-[#0097F3]/30 text-[#0097F3]'
-                      : `${cat.bg} hover:border-[#0097F3]`
-                  }`}
-                >
-                  <Icon className="w-5 h-5" />
-                </div>
-                <span
-                  className={`text-[10px] font-bold text-center leading-tight truncate max-w-[62px] ${
-                    isSelected ? 'text-[#0097F3]' : 'text-slate-800'
-                  }`}
-                >
-                  {cat.name}
-                </span>
-              </Link>
-            );
-          })}
         </div>
       </header>
 
@@ -330,11 +288,11 @@ export default function Navbar() {
         - Always visible sticky enterprise mega-menu desktop navbar
         ========================================================================
       */}
-      <header className="hidden md:block sticky top-0 z-50 bg-[#FDFDFD]/95 backdrop-blur-md shadow-2xs transition-all duration-200 border-b border-[#E2EBF2]/80 safe-top">
-        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10" ref={searchContainerRef}>
-          <div className="flex items-center justify-between h-16 md:h-20 gap-4 lg:gap-6">
+      <header className="hidden md:block sticky top-0 z-50 bg-[#FDFDFD] shadow-2xs transition-all duration-200 border-b border-[#E2EBF2] safe-top w-full max-w-full">
+        <div className="w-full px-3 md:px-4 lg:px-6 xl:px-10" ref={searchContainerRef}>
+          <div className="flex items-center justify-between h-16 md:h-20 gap-2 lg:gap-4 xl:gap-6">
             {/* 1. Brand Logo & Delivery Location Selector */}
-            <div className="flex items-center gap-3 lg:gap-5 flex-shrink-0">
+            <div className="flex items-center gap-1.5 lg:gap-3 xl:gap-5 flex-shrink-0">
               <Logo isLight={false} />
 
               {/* Delivery Address & Pincode Dropdown (Desktop / Larger Devices) */}
@@ -342,19 +300,19 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={() => setAddressDropdownOpen(!addressDropdownOpen)}
-                  className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl hover:bg-[#EBF6FC] border border-transparent hover:border-[#BAE6FD] transition-all text-left cursor-pointer group focus:outline-hidden"
+                  className="flex items-center gap-1.5 lg:gap-2 px-1.5 lg:px-2.5 py-1.5 rounded-xl hover:bg-[#EBF6FC] border border-transparent hover:border-[#BAE6FD] transition-all text-left cursor-pointer group focus:outline-hidden"
                   title="Choose Delivery Location"
                   aria-expanded={addressDropdownOpen}
                 >
-                  <div className="w-8 h-8 rounded-full bg-[#EBF6FC] text-[#0097F3] flex items-center justify-center shrink-0 group-hover:bg-[#0097F3] group-hover:text-white transition-colors shadow-2xs">
-                    <MapPin className="w-4 h-4" />
+                  <div className="w-7 h-7 lg:w-8 lg:h-8 rounded-full bg-[#EBF6FC] text-[#0097F3] flex items-center justify-center shrink-0 group-hover:bg-[#0097F3] group-hover:text-white transition-colors shadow-2xs">
+                    <MapPin className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
                   </div>
                   <div className="flex flex-col text-left leading-tight">
-                    <span className="text-[11px] text-slate-500 font-medium truncate max-w-[130px]">
+                    <span className="text-[10px] lg:text-[11px] text-slate-500 font-medium truncate max-w-[85px] lg:max-w-[115px] xl:max-w-[130px]">
                       {displayRecipient ? `Deliver to ${displayRecipient}` : 'Deliver to'}
                     </span>
-                    <span className="text-xs font-bold text-slate-900 flex items-center gap-1">
-                      <span className="truncate max-w-[140px]">
+                    <span className="text-[11px] lg:text-xs font-bold text-slate-900 flex items-center gap-1">
+                      <span className="truncate max-w-[90px] lg:max-w-[120px] xl:max-w-[140px]">
                         {displayCity} {displayPincode}
                       </span>
                       <ChevronDown
@@ -576,20 +534,21 @@ export default function Navbar() {
             </div>
 
             {/* 2. Desktop Search Input Bar */}
-            <div className="flex-1 max-w-2xl mx-3 lg:mx-6">
+            <div className="flex-1 min-w-0 max-w-2xl mx-1 lg:mx-3 xl:mx-6">
               <SearchAutocomplete />
             </div>
 
             {/* 3. Action Icons: My Orders -> Wishlist -> Cart -> Profile */}
-            <div className="flex items-center gap-2 lg:gap-3 flex-shrink-0">
+            <div className="flex items-center gap-1 lg:gap-2 xl:gap-3 flex-shrink-0">
               {/* My Orders Button */}
               <Link
                 href="/account?tab=orders"
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-slate-700 hover:text-[#0097F3] hover:bg-[#EBF6FC] border border-transparent hover:border-[#BAE6FD] transition-all text-xs font-bold active:scale-95 group"
+                className="flex items-center gap-1.5 px-2 lg:px-2.5 xl:px-3 py-2 rounded-xl text-slate-700 hover:text-[#0097F3] hover:bg-[#EBF6FC] border border-transparent hover:border-[#BAE6FD] transition-all text-xs font-bold active:scale-95 group"
                 title="My Orders"
+                aria-label="My Orders"
               >
                 <Package className="w-4.5 h-4.5 text-[#0097F3] group-hover:scale-110 transition-transform shrink-0" />
-                <span className="hidden lg:inline whitespace-nowrap">My Orders</span>
+                <span className="hidden xl:inline whitespace-nowrap">My Orders</span>
               </Link>
 
               {/* Wishlist */}
@@ -645,7 +604,7 @@ export default function Navbar() {
                       setAuthMode('login');
                       setAuthModalOpen(true);
                     }}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-full text-slate-800 hover:text-[#0097F3] bg-slate-50 hover:bg-[#EBF6FC] border border-[#E2EBF2] transition-all text-xs font-bold shadow-2xs min-h-[44px] active:scale-95"
+                    className="flex items-center gap-1.5 px-2.5 lg:px-3.5 xl:px-4 py-2 rounded-full text-slate-800 hover:text-[#0097F3] bg-slate-50 hover:bg-[#EBF6FC] border border-[#E2EBF2] transition-all text-xs font-bold shadow-2xs min-h-[44px] active:scale-95 whitespace-nowrap"
                     title="Sign In / Register"
                     aria-label="Sign In"
                   >
@@ -721,6 +680,51 @@ export default function Navbar() {
           </div>
         </div>
       </header>
+
+      {/* Compact Visual Category Icon Bar (All Devices: Mobile, Tablet & Desktop) */}
+      <nav
+        aria-label="Product Categories"
+        className="w-full max-w-full overflow-hidden bg-white border-b border-[#E2EBF2] select-none relative z-30"
+      >
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 py-1.5 overflow-x-auto scrollbar-none flex items-center justify-start lg:justify-center gap-3 sm:gap-5">
+          {NAV_CATEGORIES.map((cat) => {
+            const isSelected =
+              pathname === cat.href || (cat.href !== '/' && pathname.startsWith(cat.href));
+            return (
+              <Link
+                key={cat.name}
+                href={cat.href}
+                className="flex flex-col items-center gap-1 shrink-0 group active:scale-95 transition-transform"
+              >
+                <div
+                  className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden flex items-center justify-center bg-[#F8FBFE] transition-all shadow-2xs border ${
+                    isSelected
+                      ? 'border-[#0097F3] ring-2 ring-[#0097F3]/25'
+                      : 'border-slate-200 group-hover:border-[#0097F3]'
+                  }`}
+                >
+                  <Image
+                    src={cat.image}
+                    alt={cat.name}
+                    width={40}
+                    height={40}
+                    className={`w-full h-full ${
+                      cat.fit === 'cover' ? 'object-cover object-center' : 'object-contain p-1'
+                    } group-hover:scale-105 transition-transform duration-200`}
+                  />
+                </div>
+                <span
+                  className={`text-[10px] sm:text-[11px] font-semibold text-center leading-tight truncate max-w-[64px] sm:max-w-[76px] ${
+                    isSelected ? 'text-[#0097F3]' : 'text-slate-700 group-hover:text-[#0097F3]'
+                  }`}
+                >
+                  {cat.name}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* Auth Modal */}
       <AuthModal

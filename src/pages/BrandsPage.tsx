@@ -74,9 +74,9 @@ export default function BrandsPage() {
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#1A1A1A] font-display">
+              <h2 className="text-base font-bold text-[#1A1A1A] font-display">
                 100% Genuine Brand Guarantee
-              </h3>
+              </h2>
               <p className="text-xs text-[#666666]">
                 Kochuvila Agencies is an authorized Tier-1 retail partner in Trivandrum for all showcased brands.
               </p>

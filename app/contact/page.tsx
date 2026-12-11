@@ -81,7 +81,7 @@ export default function ContactPage() {
                     <MapPin className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-[#1A1A1A]">Showroom Locations</h4>
+                    <h3 className="font-bold text-[#1A1A1A]">Showroom Locations</h3>
                     <div className="text-xs text-[#666666] mt-1 space-y-1.5 leading-relaxed">
                       <div>
                         <span className="font-semibold text-slate-800">Flagship Showroom:</span> Near Pangode Junction, Pangode – Bharathanoor Road, Pangode P.O., Trivandrum, Kerala – 695609
@@ -106,7 +106,7 @@ export default function ContactPage() {
                     <Mail className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-[#1A1A1A]">Email Us</h4>
+                    <h3 className="font-bold text-[#1A1A1A]">Email Us</h3>
                     <a
                       href="mailto:kochuvilapgd1141@gmail.com"
                       className="text-xs text-[#0097F3] hover:underline mt-0.5 block font-medium"
@@ -121,7 +121,7 @@ export default function ContactPage() {
                     <Phone className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-[#1A1A1A]">Call Our Team</h4>
+                    <h3 className="font-bold text-[#1A1A1A]">Call Our Team</h3>
                     <div className="flex flex-col gap-0.5 mt-0.5">
                       <a
                         href="tel:+919745111141"
@@ -139,7 +139,7 @@ export default function ContactPage() {
                     <Clock className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-[#1A1A1A]">Working Hours</h4>
+                    <h3 className="font-bold text-[#1A1A1A]">Working Hours</h3>
                     <p className="text-xs text-[#666666] mt-0.5">
                       Monday to Saturday: 8:30 AM – 9:00 PM
                     </p>
@@ -221,10 +221,11 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#1A1A1A] mb-1.5">
+                    <label htmlFor="contact-name" className="block text-xs font-semibold text-[#1A1A1A] mb-1.5">
                       Your Full Name *
                     </label>
                     <input
+                      id="contact-name"
                       type="text"
                       required
                       placeholder="e.g. Rahul Nair"
@@ -236,10 +237,11 @@ export default function ContactPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#1A1A1A] mb-1.5">
+                      <label htmlFor="contact-email" className="block text-xs font-semibold text-[#1A1A1A] mb-1.5">
                         Email Address *
                       </label>
                       <input
+                        id="contact-email"
                         type="email"
                         required
                         placeholder="e.g. rahul@example.com"
@@ -249,10 +251,11 @@ export default function ContactPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#1A1A1A] mb-1.5">
+                      <label htmlFor="contact-phone" className="block text-xs font-semibold text-[#1A1A1A] mb-1.5">
                         Phone Number
                       </label>
                       <input
+                        id="contact-phone"
                         type="tel"
                         placeholder="e.g. +91 97451 11141"
                         value={formValues.phone}
@@ -263,10 +266,11 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#1A1A1A] mb-1.5">
+                    <label htmlFor="contact-message" className="block text-xs font-semibold text-[#1A1A1A] mb-1.5">
                       Your Message *
                     </label>
                     <textarea
+                      id="contact-message"
                       required
                       rows={5}
                       placeholder="Tell us what product or assistance you are looking for..."

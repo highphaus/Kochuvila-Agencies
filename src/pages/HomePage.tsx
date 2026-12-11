@@ -73,6 +73,9 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-[#FDFDFD]">
+      <h1 className="sr-only">
+        Kochuvila Agencies — Genuine Home Appliances &amp; Handcrafted Solid Teak Furniture in Kerala
+      </h1>
       {/* 1. HERO SECTION (All Devices: Mobile, Tablet & Desktop) */}
       <HeroBanner />
 

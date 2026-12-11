@@ -1,24 +1,32 @@
-import React, { useEffect } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import React, { Suspense, useEffect } from 'react';
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import Layout from '@/src/components/Layout';
 import SeoManager from '@/src/components/SeoManager';
 import HomePage from '@/src/pages/HomePage';
-import ProductsPage from '@/src/pages/ProductsPage';
-import ProductDetailPage from '@/src/pages/ProductDetailPage';
-import CartPage from '@/app/cart/page';
-import CheckoutPage from '@/app/checkout/page';
-import OrderSuccessPage from '@/src/pages/OrderSuccessPage';
-import WishlistPage from '@/app/wishlist/WishlistClient';
-import { Navigate } from 'react-router-dom';
-import ContactPage from '@/app/contact/page';
-import AboutPage from '@/src/pages/AboutPage';
-import BrandsPage from '@/src/pages/BrandsPage';
-import AccountPage from '@/app/account/AccountClient';
-import LoginPage from '@/app/login/LoginClient';
-import TrackOrderPage from '@/src/pages/TrackOrderPage';
-import AdminPage from '@/src/pages/AdminPage';
-import PolicyPage from '@/src/pages/PolicyPage';
-import NotFoundPage from '@/src/pages/NotFoundPage';
+
+const ProductsPage = React.lazy(() => import('@/src/pages/ProductsPage'));
+const ProductDetailPage = React.lazy(() => import('@/src/pages/ProductDetailPage'));
+const CartPage = React.lazy(() => import('@/app/cart/page'));
+const CheckoutPage = React.lazy(() => import('@/app/checkout/page'));
+const OrderSuccessPage = React.lazy(() => import('@/src/pages/OrderSuccessPage'));
+const WishlistPage = React.lazy(() => import('@/app/wishlist/WishlistClient'));
+const ContactPage = React.lazy(() => import('@/app/contact/page'));
+const AboutPage = React.lazy(() => import('@/src/pages/AboutPage'));
+const BrandsPage = React.lazy(() => import('@/src/pages/BrandsPage'));
+const AccountPage = React.lazy(() => import('@/app/account/AccountClient'));
+const LoginPage = React.lazy(() => import('@/app/login/LoginClient'));
+const TrackOrderPage = React.lazy(() => import('@/src/pages/TrackOrderPage'));
+const AdminPage = React.lazy(() => import('@/src/pages/AdminPage'));
+const PolicyPage = React.lazy(() => import('@/src/pages/PolicyPage'));
+const NotFoundPage = React.lazy(() => import('@/src/pages/NotFoundPage'));
+
+function RouteLoader() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center bg-[#FDFDFD]">
+      <div className="w-8 h-8 rounded-full border-3 border-[#E2EBF2] border-t-[#0097F3] animate-spin" aria-label="Loading page" />
+    </div>
+  );
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -35,7 +43,8 @@ export default function App() {
     <>
       <SeoManager />
       <ScrollToTop />
-      <Routes>
+      <Suspense fallback={<RouteLoader />}>
+        <Routes>
         <Route element={<Layout />}>
           {/* Main Pages */}
           <Route path="/" element={<HomePage />} />
@@ -84,6 +93,7 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
+      </Suspense>
     </>
   );
 }

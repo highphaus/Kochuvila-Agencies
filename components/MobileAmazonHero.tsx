@@ -16,31 +16,31 @@ const MOBILE_HERO_SLIDES: MobileSlide[] = [
     id: 'slide-home-appliances',
     alt: 'Home Appliances — For a smarter, more comfortable home',
     href: '/appliances',
-    imageSrc: '/banners/HOME APPLIANCES FINAL.jpg',
+    imageSrc: '/banners/Laptop/HOME APPLIANCES FINAL.jpg',
   },
   {
     id: 'slide-furniture',
     alt: 'Furnitures — Everything your home needs',
     href: '/furniture',
-    imageSrc: '/banners/FURNITURE FINAL.jpg',
+    imageSrc: '/banners/Laptop/FURNITURE FINAL.jpg',
   },
   {
     id: 'slide-kitchen',
     alt: 'Kitchen Appliances — Smart Choices. Better Cooking.',
     href: '/appliances/kitchen-appliances',
-    imageSrc: '/banners/KITCHEN FINAL.jpg',
+    imageSrc: '/banners/Laptop/KITCHEN FINAL.jpg',
   },
   {
     id: 'slide-mattresses',
     alt: "Mattresses — Comfort and support for a better night's sleep",
     href: '/furniture/beds',
-    imageSrc: '/banners/KITCHEN FINAL-1.jpg',
+    imageSrc: '/banners/Laptop/MATTRESSES.jpg',
   },
   {
     id: 'slide-local-appliances',
     alt: 'Local Appliances — Everyday essentials for a well-organised home',
     href: '/appliances',
-    imageSrc: '/banners/LOCAL APPLIANCES FINAL.jpg',
+    imageSrc: '/banners/Laptop/LOCAL APPLIANCES FINAL.jpg',
   },
 ];
 

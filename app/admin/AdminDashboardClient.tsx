@@ -88,11 +88,21 @@ export default function AdminDashboardClient({
   const { user, token, setAuth, logout } = useAuthStore();
   const API_URL = useMemo(() => getApiBaseUrl(), []);
 
-  // Authentication State
-  const [emailInput, setEmailInput] = useState('admin@kochuvila.com');
-  const [passwordInput, setPasswordInput] = useState('KochuvilaAdmin@2026');
+  // Authentication State (never hardcode admin credentials in client bundle)
+  const [emailInput, setEmailInput] = useState('');
+  const [passwordInput, setPasswordInput] = useState('');
   const [loginError, setLoginError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+
+  const getAuthHeaders = (includeJson = false): Record<string, string> => {
+    const headers: Record<string, string> = {};
+    if (includeJson) headers['Content-Type'] = 'application/json';
+    const activeToken = token || useAuthStore.getState().token;
+    if (activeToken && activeToken !== 'demo-jwt-token') {
+      headers['Authorization'] = `Bearer ${activeToken}`;
+    }
+    return headers;
+  };
 
   // Active Tab
   const [activeTab, setActiveTab] = useState<
@@ -275,7 +285,9 @@ export default function AdminDashboardClient({
 
   const fetchOrdersData = async () => {
     try {
-      const res = await fetch(`${API_URL}/orders`);
+      const res = await fetch(`${API_URL}/orders`, {
+        headers: getAuthHeaders(),
+      });
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data)) setOrders(data);
@@ -311,7 +323,9 @@ export default function AdminDashboardClient({
 
   const fetchCouponsData = async () => {
     try {
-      const res = await fetch(`${API_URL}/coupons`);
+      const res = await fetch(`${API_URL}/coupons`, {
+        headers: getAuthHeaders(),
+      });
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data)) setCoupons(data);
@@ -323,7 +337,9 @@ export default function AdminDashboardClient({
 
   const fetchUsersData = async () => {
     try {
-      const res = await fetch(`${API_URL}/admin/users`);
+      const res = await fetch(`${API_URL}/admin/users`, {
+        headers: getAuthHeaders(),
+      });
       if (res.ok) {
         const data = await res.json();
         if (data.success && Array.isArray(data.users)) setUsersList(data.users);
@@ -374,7 +390,7 @@ export default function AdminDashboardClient({
     try {
       const res = await fetch(`${API_URL}/settings`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(true),
         body: JSON.stringify(storeSettings),
       });
       const data = await res.json();
@@ -418,10 +434,10 @@ export default function AdminDashboardClient({
   }, []);
 
   useEffect(() => {
-    if (user && user.role === 'admin') {
+    if (user && user.role === 'admin' && token && token !== 'demo-jwt-token') {
       refreshAllData();
     }
-  }, [user]);
+  }, [user, token]);
 
   // Executive Metric Calculations
   const totalRevenue = useMemo(() => orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0), [orders]);
@@ -603,7 +619,7 @@ export default function AdminDashboardClient({
 
       const res = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(true),
         body: JSON.stringify(payload),
       });
 
@@ -639,7 +655,10 @@ export default function AdminDashboardClient({
   const handleDeleteProduct = async (id: string, slug: string, name?: string) => {
     if (!confirm(`Are you sure you want to permanently delete "${name || slug || 'this product'}"?`)) return;
     try {
-      const res = await fetch(`${API_URL}/products/${encodeURIComponent(slug || id)}`, { method: 'DELETE' });
+      const res = await fetch(`${API_URL}/products/${encodeURIComponent(slug || id)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
       if (res.ok) {
         markProductAsDeleted(id, slug);
         clearApiCache();
@@ -665,7 +684,7 @@ export default function AdminDashboardClient({
     try {
       const res = await fetch(`${API_URL}/products/${encodeURIComponent(product.slug || product._id)}/stock`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(true),
         body: JSON.stringify({ inStock: nextInStock, stock: nextStock }),
       });
       if (res.ok) {
@@ -697,7 +716,7 @@ export default function AdminDashboardClient({
     try {
       const res = await fetch(`${API_URL}/orders/${encodeURIComponent(orderId)}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(true),
         body: JSON.stringify({ status: newStatus }),
       });
       if (res.ok) {
@@ -716,7 +735,10 @@ export default function AdminDashboardClient({
   const handleDeleteOrder = async (orderId: string, orderNumber: string) => {
     if (!confirm(`Are you sure you want to delete order "${orderNumber}" from system records?`)) return;
     try {
-      const res = await fetch(`${API_URL}/orders/${encodeURIComponent(orderId)}`, { method: 'DELETE' });
+      const res = await fetch(`${API_URL}/orders/${encodeURIComponent(orderId)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
       if (res.ok) {
         setOrders((prev) =>
           prev.filter((o) => o._id !== orderId && o.orderNumber !== orderId && o.orderNumber !== orderNumber)
@@ -757,7 +779,7 @@ export default function AdminDashboardClient({
     try {
       const res = await fetch(`${API_URL}/orders/${encodeURIComponent(trackingModalOrder.orderNumber || trackingModalOrder._id)}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(true),
         body: JSON.stringify({
           status: trackingStatusInput,
           courierService: activeCourier,
@@ -859,7 +881,7 @@ export default function AdminDashboardClient({
       const method = editingCategoryId ? 'PUT' : 'POST';
       const res = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(true),
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -885,7 +907,10 @@ export default function AdminDashboardClient({
   const handleDeleteCategory = async (id: string, name: string) => {
     if (!confirm(`Are you sure you want to delete category "${name}"?`)) return;
     try {
-      const res = await fetch(`${API_URL}/categories/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const res = await fetch(`${API_URL}/categories/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
       if (res.ok) {
         setCategories((prev) => prev.filter((c) => c._id !== id && c.slug !== id));
         showToast(`Category "${name}" deleted successfully.`);
@@ -945,7 +970,7 @@ export default function AdminDashboardClient({
       const method = editingBrandId ? 'PUT' : 'POST';
       const res = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(true),
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -971,7 +996,10 @@ export default function AdminDashboardClient({
   const handleDeleteBrand = async (id: string, name: string) => {
     if (!confirm(`Are you sure you want to delete brand "${name}"?`)) return;
     try {
-      const res = await fetch(`${API_URL}/brands/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const res = await fetch(`${API_URL}/brands/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
       if (res.ok) {
         setBrands((prev) => prev.filter((b) => b._id !== id && b.slug !== id));
         showToast(`Brand "${name}" removed.`);
@@ -1029,7 +1057,7 @@ export default function AdminDashboardClient({
     try {
       const res = await fetch(`${API_URL}/coupons`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(true),
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -1057,7 +1085,7 @@ export default function AdminDashboardClient({
     try {
       const res = await fetch(`${API_URL}/coupons/${encodeURIComponent(coupon._id || coupon.code)}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(true),
         body: JSON.stringify({ isActive: nextState }),
       });
       if (res.ok) {
@@ -1074,7 +1102,10 @@ export default function AdminDashboardClient({
   const handleDeleteCoupon = async (id: string, code: string) => {
     if (!confirm(`Are you sure you want to delete coupon "${code}"?`)) return;
     try {
-      const res = await fetch(`${API_URL}/coupons/${encodeURIComponent(id || code)}`, { method: 'DELETE' });
+      const res = await fetch(`${API_URL}/coupons/${encodeURIComponent(id || code)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
       if (res.ok) {
         setCoupons((prev) => prev.filter((c) => c._id !== id && c.code !== code));
         showToast(`Coupon ${code} deleted.`);
@@ -1091,7 +1122,7 @@ export default function AdminDashboardClient({
     try {
       const res = await fetch(`${API_URL}/admin/users/${encodeURIComponent(userId)}/role`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(true),
         body: JSON.stringify({ role: newRole }),
       });
       if (res.ok) {
@@ -1162,7 +1193,7 @@ export default function AdminDashboardClient({
       const method = editingReviewId ? 'PUT' : 'POST';
       const res = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(true),
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -1188,7 +1219,10 @@ export default function AdminDashboardClient({
   const handleDeleteReview = async (id: string) => {
     if (!confirm('Are you sure you want to delete this customer review?')) return;
     try {
-      const res = await fetch(`${API_URL}/reviews/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const res = await fetch(`${API_URL}/reviews/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
       if (res.ok) {
         setReviewsList((prev) => prev.filter((r) => r._id !== id));
         showToast('Review deleted.');
@@ -1282,7 +1316,7 @@ export default function AdminDashboardClient({
   // ═══════════════════════════════════════════════════════════════════════════
   // IF NOT AUTHENTICATED AS ADMIN: SHOW CLEAN LOGIN SCREEN
   // ═══════════════════════════════════════════════════════════════════════════
-  if (!user || user.role !== 'admin') {
+  if (!user || user.role !== 'admin' || !token || token === 'demo-jwt-token') {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0F172A] flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-white rounded-3xl p-8 border border-slate-200 shadow-2xl space-y-6">
@@ -1307,8 +1341,9 @@ export default function AdminDashboardClient({
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Admin Email</label>
+              <label htmlFor="admin-email" className="block text-xs font-bold text-slate-700 mb-1">Admin Email</label>
               <input
+                id="admin-email"
                 type="email"
                 required
                 value={emailInput}
@@ -1319,8 +1354,9 @@ export default function AdminDashboardClient({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Admin Password</label>
+              <label htmlFor="admin-password" className="block text-xs font-bold text-slate-700 mb-1">Admin Password</label>
               <input
+                id="admin-password"
                 type="password"
                 required
                 value={passwordInput}

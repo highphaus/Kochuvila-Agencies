@@ -111,9 +111,9 @@ export default function FAQSection() {
         {/* Still Have Questions Box */}
         <div className="mt-8 p-5 rounded-2xl bg-[#F5F7F9] border border-brand-border flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <div>
-            <h4 className="font-bold text-xs sm:text-sm text-black">
+            <h3 className="font-bold text-xs sm:text-sm text-black">
               Have a specific question about an appliance or teak dimensions?
-            </h4>
+            </h3>
             <p className="text-xs text-slate-500 mt-0.5">
               Chat directly with our Kerala customer team on WhatsApp for instant assistance.
             </p>

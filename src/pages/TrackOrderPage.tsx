@@ -74,6 +74,7 @@ export default function TrackOrderPage() {
               <Search className="w-5 h-5 text-slate-400 absolute left-4 top-3.5" />
               <input
                 type="text"
+                aria-label="Order Number"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Enter Order Number (e.g. KCH-2026-9041)"
