@@ -28,18 +28,6 @@ import AuthModal from './AuthModal';
 // Compact visual category strip displayed across mobile, tablet, and desktop
 const NAV_CATEGORIES = [
   {
-    name: 'Appliances',
-    href: '/appliances',
-    image: '/banners/Laptop/HOME APPLIANCES FINAL.jpg',
-    fit: 'cover' as const,
-  },
-  {
-    name: 'Furniture',
-    href: '/furniture',
-    image: '/banners/Laptop/FURNITURE FINAL.jpg',
-    fit: 'cover' as const,
-  },
-  {
     name: 'Refrigerators',
     href: '/appliances/refrigerators',
     image: '/products/LG/Refrigerator/lg-side-by-side-black.avif',
@@ -60,8 +48,8 @@ const NAV_CATEGORIES = [
   {
     name: 'Air Conditioners',
     href: '/appliances/air-conditioners',
-    image: '/banners/Laptop/HOME APPLIANCES FINAL.jpg',
-    fit: 'cover' as const,
+    image: '/Category for smaller device/8903287212253-ci245pl43sgn3.avif',
+    fit: 'contain' as const,
   },
   {
     name: 'Kitchen',
@@ -70,21 +58,21 @@ const NAV_CATEGORIES = [
     fit: 'cover' as const,
   },
   {
+    name: 'Furniture',
+    href: '/furniture',
+    image: '/Category for smaller device/Furnitues.avif',
+    fit: 'cover' as const,
+  },
+  {
     name: 'Sofas',
     href: '/furniture/sofas',
-    image: '/banners/Laptop/FURNITURE FINAL.jpg',
+    image: '/Category for smaller device/sofa.avif',
     fit: 'cover' as const,
   },
   {
     name: 'Beds & Mattresses',
     href: '/furniture/beds',
-    image: '/banners/Laptop/MATTRESSES.jpg',
-    fit: 'cover' as const,
-  },
-  {
-    name: 'Local Appliances',
-    href: '/products',
-    image: '/banners/Laptop/LOCAL APPLIANCES FINAL.jpg',
+    image: '/Category for smaller device/Beds or matttresses.webp',
     fit: 'cover' as const,
   },
   {
