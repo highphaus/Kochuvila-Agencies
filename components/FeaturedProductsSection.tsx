@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Product } from '@/types';
+import { pickDiverseProducts } from '@/lib/utils';
 import ProductCard from './ProductCard';
 
 interface FeaturedProductsSectionProps {
@@ -13,14 +14,22 @@ interface FeaturedProductsSectionProps {
 export default function FeaturedProductsSection({ products }: FeaturedProductsSectionProps) {
   const [activeTab, setActiveTab] = useState<'best_sellers' | 'new_arrivals' | 'top_rated'>('best_sellers');
 
-  const filteredProducts = products.filter((p) => {
-    if (activeTab === 'best_sellers') return p.isFeatured || p.rating >= 4.7;
-    if (activeTab === 'new_arrivals') return p.stock > 0;
-    if (activeTab === 'top_rated') return p.rating >= 4.8;
-    return true;
-  }).slice(0, 10);
+  const filteredProducts = React.useMemo(() => {
+    const eligible = products.filter((p) => {
+      if (activeTab === 'best_sellers') return p.isFeatured || p.rating >= 4.7;
+      if (activeTab === 'new_arrivals') return p.stock > 0;
+      if (activeTab === 'top_rated') return p.rating >= 4.8;
+      return true;
+    });
+    if (activeTab === 'new_arrivals') {
+      eligible.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    } else if (activeTab === 'top_rated') {
+      eligible.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
+    }
+    return pickDiverseProducts(eligible, 10);
+  }, [products, activeTab]);
 
-  const displayList = filteredProducts.length >= 4 ? filteredProducts : products.slice(0, 10);
+  const displayList = filteredProducts.length >= 4 ? filteredProducts : pickDiverseProducts(products, 10);
 
   return (
     <section className="py-10 sm:py-14 bg-[#FDFDFD] border-b border-[#E2EBF2]">

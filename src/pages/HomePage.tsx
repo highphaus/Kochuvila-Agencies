@@ -2,50 +2,54 @@
 
 import React, { useState, useEffect } from 'react';
 import HeroBanner from '@/components/HeroBanner';
+import CategoryGrid from '@/components/CategoryGrid';
 import FeaturedProductsSection from '@/components/FeaturedProductsSection';
-import PromoBanners from '@/components/PromoBanners';
 import BrandShowcase from '@/components/BrandShowcase';
 import FurnitureProductsSection from '@/components/FurnitureProductsSection';
 import AppliancesProductsSection from '@/components/AppliancesProductsSection';
 import FAQSection from '@/components/FAQSection';
 import { fetchProducts, fetchCategories, fetchBrands, applyProductOverrides, clearApiCache } from '@/lib/api';
+import { pickDiverseProducts } from '@/lib/utils';
 import { SAMPLE_PRODUCTS, SAMPLE_CATEGORIES, SAMPLE_BRANDS } from '@/lib/data/sample-data';
 import { Product, Category, Brand } from '@/types';
 
+const getCat = (p: Product) =>
+  (typeof p.category === 'string' ? p.category : (p.category as any)?.slug || (p.category as any)?.name || '').toLowerCase();
+
 export default function HomePage() {
-  const [featuredProducts, setFeaturedProducts] = useState<Product[]>(() =>
-    applyProductOverrides(SAMPLE_PRODUCTS).filter((p) => p && p.isFeatured).slice(0, 10)
-  );
-  const [furnitureProducts, setFurnitureProducts] = useState<Product[]>(() =>
-    applyProductOverrides(SAMPLE_PRODUCTS).filter((p) => {
-      if (!p) return false;
-      const cat = typeof p.category === 'string' ? p.category : (p.category as any)?.slug || (p.category as any)?.name || '';
-      return cat.toLowerCase() === 'furniture';
-    })
-  );
-  const [appliancesProducts, setAppliancesProducts] = useState<Product[]>(() =>
-    applyProductOverrides(SAMPLE_PRODUCTS).filter((p) => {
-      if (!p) return false;
-      const cat = typeof p.category === 'string' ? p.category : (p.category as any)?.slug || (p.category as any)?.name || '';
-      return cat.toLowerCase() === 'appliances';
-    })
-  );
+  const [allCatalog, setAllCatalog] = useState<Product[]>(() => applyProductOverrides(SAMPLE_PRODUCTS));
   const [categories, setCategories] = useState<Category[]>(SAMPLE_CATEGORIES);
   const [brands, setBrands] = useState<Brand[]>(SAMPLE_BRANDS);
 
+  const featuredProducts = React.useMemo(
+    () => pickDiverseProducts(allCatalog.filter((p) => p && (p.isFeatured || p.rating >= 4.7)), 30),
+    [allCatalog]
+  );
+
+  const shownFeaturedIds = React.useMemo(
+    () => new Set(featuredProducts.slice(0, 10).map((p) => p._id)),
+    [featuredProducts]
+  );
+
+  const furnitureProducts = React.useMemo(
+    () => allCatalog.filter((p) => p && getCat(p) === 'furniture'),
+    [allCatalog]
+  );
+
+  const appliancesProducts = React.useMemo(
+    () => allCatalog.filter((p) => p && getCat(p) === 'appliances'),
+    [allCatalog]
+  );
+
   const loadData = (isMounted: () => boolean) => {
     Promise.all([
-      fetchProducts({ isFeatured: true, limit: 12 }),
-      fetchProducts({ category: 'furniture', limit: 20 }),
-      fetchProducts({ category: 'appliances', limit: 20 }),
+      fetchProducts({ limit: 300 }),
       fetchCategories(),
       fetchBrands(),
     ])
-      .then(([featuredData, furnData, appData, catData, brandData]) => {
+      .then(([catalogData, catData, brandData]) => {
         if (!isMounted()) return;
-        if (featuredData?.products?.length) setFeaturedProducts(featuredData.products);
-        if (furnData?.products?.length) setFurnitureProducts(furnData.products);
-        if (appData?.products?.length) setAppliancesProducts(appData.products);
+        if (catalogData?.products?.length) setAllCatalog(catalogData.products);
         if (catData?.length) setCategories(catData);
         if (brandData?.length) setBrands(brandData);
       })
@@ -79,22 +83,22 @@ export default function HomePage() {
       {/* 1. HERO SECTION (All Devices: Mobile, Tablet & Desktop) */}
       <HeroBanner />
 
+      {/* 1B. CATEGORY SHOWCASE WITH IMAGES & ICONS (Tablet & Desktop below Hero) */}
+      <CategoryGrid categories={categories} />
+
       {/* 2. FEATURED PRODUCTS (Best Sellers, New Arrivals, Top Rated) */}
       <FeaturedProductsSection products={featuredProducts} />
 
-      {/* 3. PROMOTIONAL EDITORIAL BANNERS (Comfort for Every Corner & Trusted Home Appliances) */}
-      <PromoBanners />
-
-      {/* 4. BRAND PARTNERS (Authorized dealer showcase) */}
+      {/* 3. BRAND PARTNERS (Authorized dealer showcase) */}
       <div className="bg-[#FDFDFD]">
         <BrandShowcase brands={brands} />
       </div>
 
       {/* 5. HANDCRAFTED SOLID TEAK & HOME FURNITURE SECTION */}
-      <FurnitureProductsSection products={furnitureProducts} />
+      <FurnitureProductsSection products={furnitureProducts} excludeIds={shownFeaturedIds} />
 
       {/* 6. SMART HOME APPLIANCES & ELECTRONICS SECTION */}
-      <AppliancesProductsSection products={appliancesProducts} />
+      <AppliancesProductsSection products={appliancesProducts} excludeIds={shownFeaturedIds} />
 
       {/* 7. FREQUENTLY ASKED QUESTIONS */}
       <FAQSection />

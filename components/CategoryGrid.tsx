@@ -3,94 +3,47 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight } from 'lucide-react';
 import { Category } from '@/types';
+import { NAV_CATEGORIES } from '@/lib/data/nav-categories';
 
 interface CategoryGridProps {
   categories?: Category[];
 }
 
-export default function CategoryGrid({ categories }: CategoryGridProps) {
-  // Predefined curated categories matching the reference layout
-  const primaryCategories = [
-    {
-      name: 'Furniture',
-      slug: 'furniture',
-      href: '/furniture',
-      image: '/products/Whirlpool/Refrigerator/imgi_136_NEO-SP278-PRM-Wine-Velvet-2s_Front.jpg',
-    },
-    {
-      name: 'Refrigerators',
-      slug: 'refrigerators',
-      href: '/appliances/refrigerators',
-      image: '/products/LG/Refrigerator/lg-side-by-side-black.avif',
-    },
-    {
-      name: 'Washing Machines',
-      slug: 'washing-machines',
-      href: '/appliances/washing-machines',
-      image: '/products/LG/Refrigerator/lg-side-by-side-black.avif',
-    },
-    {
-      name: 'TV & Entertainment',
-      slug: 'televisions',
-      href: '/appliances/televisions',
-      image: '/products/Samsung/Television/imgi_45_in-oled-s95h-qa55s95hxulxl-thumb-551462223.png',
-    },
-    {
-      name: 'Kitchen Appliances',
-      slug: 'kitchen-appliances',
-      href: '/appliances/kitchen-appliances',
-      image: '/products/LG/Refrigerator/lg-side-by-side-black.avif',
-    },
-    {
-      name: 'Air Conditioners',
-      slug: 'air-conditioners',
-      href: '/appliances/air-conditioners',
-      image: '/products/LG/Refrigerator/lg-side-by-side-black.avif',
-    },
-  ];
-
+/**
+ * Desktop/tablet visual category showcase rendered directly below the hero banner.
+ * Smaller mobile devices use the compact scrollable bar inside Navbar.
+ */
+export default function CategoryGrid({ categories: _categories }: CategoryGridProps) {
   return (
-    <section id="shop-by-category" className="py-10 sm:py-14 bg-[#FDFDFD] border-b border-[#E2EBF2] scroll-mt-20">
+    <section
+      id="shop-by-category"
+      aria-label="Shop by Category"
+      className="hidden md:block py-4 lg:py-5 bg-white border-b border-[#E2EBF2] scroll-mt-20"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        {/* Section Heading */}
-        <div className="flex items-center justify-between mb-6 sm:mb-8">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#000000] font-display">
-              Shop by Category
-            </h2>
-            <p className="text-xs sm:text-sm text-[#64748B] mt-1">
-              Explore our wide selection of certified appliances and living essentials.
-            </p>
-          </div>
-          <Link
-            href="/products"
-            className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-[#0097F3] hover:text-[#017ED0] hover:underline"
-          >
-            <span>All Categories</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        {/* 6 Horizontal Category Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4.5">
-          {primaryCategories.map((item) => (
+        <div className="grid grid-cols-5 xl:grid-cols-10 gap-3">
+          {NAV_CATEGORIES.map((item) => (
             <Link
               key={item.name}
               href={item.href}
-              className="group bg-[#EBF6FC]/50 hover:bg-white rounded-2xl p-4 border border-[#E2EBF2] hover:border-[#0097F3] transition-all duration-200 flex flex-col items-center text-center shadow-xs hover:shadow-md hover:-translate-y-0.5"
+              className="group p-1.5 flex flex-col items-center text-center transition-transform duration-200 hover:-translate-y-0.5"
             >
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-white p-2.5 flex items-center justify-center mb-3 overflow-hidden border border-[#9FD8F1]/50 relative shadow-2xs">
+              <div className="w-16 h-16 lg:w-20 lg:h-20 rounded-full overflow-hidden bg-[#F8FBFE] flex items-center justify-center mb-2">
                 <Image
                   src={item.image}
                   alt={item.name}
-                  width={96}
-                  height={96}
-                  className="w-full h-full object-contain group-hover:scale-108 transition-transform duration-300"
+                  width={80}
+                  height={80}
+                  priority
+                  className={`w-full h-full ${
+                    item.fit === 'cover'
+                      ? 'object-cover object-center'
+                      : 'object-contain p-2'
+                  } group-hover:scale-105 transition-transform duration-300`}
                 />
               </div>
-              <span className="font-semibold text-xs sm:text-[13px] text-[#000000] group-hover:text-[#0097F3] transition-colors line-clamp-1">
+              <span className="font-semibold text-[11px] lg:text-xs text-[#0F172A] group-hover:text-[#0097F3] transition-colors leading-snug line-clamp-2 min-h-[2em] flex items-center">
                 {item.name}
               </span>
             </Link>

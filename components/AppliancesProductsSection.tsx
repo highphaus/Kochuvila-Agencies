@@ -2,19 +2,18 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Sparkles, Zap, ShieldCheck, Wrench, CreditCard } from 'lucide-react';
+import { ArrowRight, Zap, ShieldCheck, Wrench, CreditCard } from 'lucide-react';
 import { Product } from '@/types';
 import { SAMPLE_PRODUCTS } from '@/lib/data/sample-data';
+import { pickDiverseProducts } from '@/lib/utils';
 import ProductCard from './ProductCard';
 
 interface AppliancesProductsSectionProps {
   products?: Product[];
+  excludeIds?: Set<string>;
 }
 
-export default function AppliancesProductsSection({ products }: AppliancesProductsSectionProps) {
-  const [activeSubcat, setActiveSubcat] = useState<
-    'all' | 'refrigerators' | 'televisions' | 'washing-machines' | 'air-conditioners' | 'kitchen-appliances'
-  >('all');
+export default function AppliancesProductsSection({ products, excludeIds }: AppliancesProductsSectionProps) {
   const [selectedBrand, setSelectedBrand] = useState<string>('all');
 
   // Fallback to sample appliance products if not supplied or empty
@@ -30,23 +29,20 @@ export default function AppliancesProductsSection({ products }: AppliancesProduc
 
   const filteredProducts = useMemo(() => {
     let list = allAppliances;
-    if (activeSubcat !== 'all') {
-      list = list.filter((p) => {
-        if (!p) return false;
-        const sub = typeof p.subcategory === 'string' ? p.subcategory : (p.subcategory as any)?.slug || (p.subcategory as any)?.name || '';
-        return sub.toLowerCase() === activeSubcat;
-      });
-    }
     if (selectedBrand !== 'all') {
       list = list.filter((p) => {
         if (!p || !p.brand) return false;
         return p.brand.toLowerCase() === selectedBrand.toLowerCase();
       });
     }
-    return list.slice(0, 10);
-  }, [allAppliances, activeSubcat, selectedBrand]);
+    return pickDiverseProducts(
+      list,
+      10,
+      selectedBrand === 'all' ? excludeIds : undefined
+    );
+  }, [allAppliances, selectedBrand, excludeIds]);
 
-  const displayList = filteredProducts.length > 0 ? filteredProducts : allAppliances.slice(0, 10);
+  const displayList = filteredProducts.length > 0 ? filteredProducts : pickDiverseProducts(allAppliances, 10, excludeIds);
 
   const majorBrands = ['all', 'LG', 'Samsung', 'IFB', 'Whirlpool', 'Bosch', 'Godrej'];
 
@@ -54,93 +50,16 @@ export default function AppliancesProductsSection({ products }: AppliancesProduc
     <section className="py-12 sm:py-16 bg-[#F8FAFC] border-b border-[#E2EBF2]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         
-        {/* Header & Subcategory Tabs */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#E2EBF2] mb-6">
-          <div className="space-y-2.5 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-brand-lightBlueSoft text-brand-deepBlue border border-brand-lightBlue/60 text-[10px] sm:text-xs font-bold uppercase tracking-wider">
-              <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-brand-primary" />
-              <span>Smart Home Appliances</span>
-              <span className="w-1 h-1 rounded-full bg-brand-primary" />
-              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-600 lowercase">official warranty</span>
-            </div>
-
+        {/* Header */}
+        <div className="pb-5 border-b border-[#E2EBF2] mb-6">
+          <div className="space-y-2 max-w-2xl">
             <h2 className="text-sm xs:text-base sm:text-2xl lg:text-3xl font-black text-black font-display uppercase tracking-tight whitespace-nowrap">
               Smart Home Appliances &amp; Electronics
             </h2>
 
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-              Energy-efficient 5-Star inverter refrigerators, 4K OLED Smart TVs, front-load washers, and split inverter air conditioners from LG, Samsung, IFB, Whirlpool, Bosch &amp; more.
+              Top-brand TVs, refrigerators, washers &amp; ACs with official warranty.
             </p>
-          </div>
-
-          {/* Subcategory Filter Tabs with touch-friendly horizontal scroll */}
-          <div className="flex items-center gap-1.5 sm:gap-2 text-xs font-bold overflow-x-auto scrollbar-none pb-1 max-w-full flex-nowrap sm:flex-wrap">
-            <button
-              type="button"
-              onClick={() => setActiveSubcat('all')}
-              className={`px-3 sm:px-3.5 py-2 rounded-xl transition-all shrink-0 min-h-[38px] ${
-                activeSubcat === 'all'
-                  ? 'bg-brand-primary text-white shadow-sm'
-                  : 'bg-white hover:bg-slate-200 text-slate-700 border border-slate-200'
-              }`}
-            >
-              All Appliances
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSubcat('refrigerators')}
-              className={`px-3 sm:px-3.5 py-2 rounded-xl transition-all shrink-0 min-h-[38px] ${
-                activeSubcat === 'refrigerators'
-                  ? 'bg-brand-primary text-white shadow-sm'
-                  : 'bg-white hover:bg-slate-200 text-slate-700 border border-slate-200'
-              }`}
-            >
-              Refrigerators
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSubcat('televisions')}
-              className={`px-3 sm:px-3.5 py-2 rounded-xl transition-all shrink-0 min-h-[38px] ${
-                activeSubcat === 'televisions'
-                  ? 'bg-brand-primary text-white shadow-sm'
-                  : 'bg-white hover:bg-slate-200 text-slate-700 border border-slate-200'
-              }`}
-            >
-              4K Smart TVs
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSubcat('washing-machines')}
-              className={`px-3 sm:px-3.5 py-2 rounded-xl transition-all shrink-0 min-h-[38px] ${
-                activeSubcat === 'washing-machines'
-                  ? 'bg-brand-primary text-white shadow-sm'
-                  : 'bg-white hover:bg-slate-200 text-slate-700 border border-slate-200'
-              }`}
-            >
-              Washing Machines
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSubcat('air-conditioners')}
-              className={`px-3 sm:px-3.5 py-2 rounded-xl transition-all shrink-0 min-h-[38px] ${
-                activeSubcat === 'air-conditioners'
-                  ? 'bg-brand-primary text-white shadow-sm'
-                  : 'bg-white hover:bg-slate-200 text-slate-700 border border-slate-200'
-              }`}
-            >
-              Air Conditioners
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSubcat('kitchen-appliances')}
-              className={`px-3 sm:px-3.5 py-2 rounded-xl transition-all shrink-0 min-h-[38px] ${
-                activeSubcat === 'kitchen-appliances'
-                  ? 'bg-brand-primary text-white shadow-sm'
-                  : 'bg-white hover:bg-slate-200 text-slate-700 border border-slate-200'
-              }`}
-            >
-              Kitchen
-            </button>
           </div>
         </div>
 
