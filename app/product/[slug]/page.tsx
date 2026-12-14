@@ -152,11 +152,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
         {/* Frequently Bought Together (Amazon Bundle Pattern) */}
         <FrequentlyBoughtTogether currentProduct={product} />
 
-        {/* Customer Reviews & Rating Distribution (Amazon/Flipkart Pattern) */}
+        {/* Customer Reviews & Rating Distribution */}
         <ProductReviews
+          productId={product._id}
           productName={product.name}
-          initialRating={product.rating}
-          initialCount={product.reviewCount}
         />
 
         {/* Related Products - Horizontal swipeable without buttons */}

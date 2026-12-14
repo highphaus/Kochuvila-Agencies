@@ -285,6 +285,11 @@ function devApiProxyPlugin(): Plugin {
               res.end(JSON.stringify(SAMPLE_BRANDS));
               return;
             }
+            if (pathname === '/api/reviews') {
+              res.writeHead(200, { 'Content-Type': 'application/json', 'X-Dev-Fallback': 'sample-data' });
+              res.end(JSON.stringify([]));
+              return;
+            }
             if (pathname === '/api/products') {
               res.writeHead(200, { 'Content-Type': 'application/json', 'X-Dev-Fallback': 'sample-data' });
               res.end(JSON.stringify(filterSampleProductsForDev(urlObj)));

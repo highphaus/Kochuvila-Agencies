@@ -303,16 +303,8 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
             {product.name}
           </h1>
 
-          {/* Rating & Stock Availability */}
+          {/* Stock Availability */}
           <div className="flex items-center gap-2.5 mt-2 flex-wrap">
-            <div className="flex items-center gap-1 bg-emerald-600 text-white text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded">
-              <span>{product.rating.toFixed(1)}</span>
-              <Star className="w-3 h-3 fill-white" />
-            </div>
-            <span className="text-[11px] sm:text-xs text-slate-600 font-medium">
-              {product.reviewCount} Verified Ratings
-            </span>
-            <span className="text-slate-300">|</span>
             {isCurrentlyInStock ? (
               <span className="text-[11px] sm:text-xs text-emerald-700 font-semibold flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -426,7 +418,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
         {/* Quantity and Primary CTAs */}
         <div className="space-y-3">
           {/* Quantity selector */}
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
               Quantity:
             </span>
@@ -456,24 +448,24 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
             </span>
           </div>
 
-          {/* Main Action Buttons */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pt-1">
+          {/* Main Action Buttons (clean side-by-side grid across mobile & desktop) */}
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-1">
             <button
               type="button"
               onClick={handleAddToCart}
-              className="flex items-center justify-center gap-2 min-h-[46px] sm:min-h-[48px] py-3 px-5 rounded-2xl bg-[#EBF6FC] hover:bg-[#D9EEFA] text-[#0097F3] font-bold text-xs sm:text-sm border border-[#0097F3]/30 transition-all active:scale-98 shadow-2xs cursor-pointer"
+              className="flex items-center justify-center gap-1.5 sm:gap-2 min-h-[46px] sm:min-h-[48px] py-3 px-3 sm:px-5 rounded-2xl bg-[#EBF6FC] hover:bg-[#D9EEFA] text-[#0097F3] font-bold text-xs sm:text-sm border border-[#0097F3]/30 transition-all active:scale-98 shadow-2xs cursor-pointer whitespace-nowrap"
             >
-              <ShoppingCart className="w-4 h-4 text-[#0097F3]" />
+              <ShoppingCart className="w-4 h-4 text-[#0097F3] shrink-0" />
               <span>Add to Cart</span>
             </button>
 
             <button
               type="button"
               onClick={handleBuyNow}
-              className="flex items-center justify-center gap-2 min-h-[46px] sm:min-h-[48px] py-3 px-5 rounded-2xl bg-[#0097F3] hover:bg-[#0084D6] text-white font-bold text-xs sm:text-sm transition-all shadow-md shadow-[#0097F3]/25 active:scale-98 cursor-pointer"
+              className="flex items-center justify-center gap-1.5 sm:gap-2 min-h-[46px] sm:min-h-[48px] py-3 px-3 sm:px-5 rounded-2xl bg-[#0097F3] hover:bg-[#0084D6] text-white font-bold text-xs sm:text-sm transition-all shadow-md shadow-[#0097F3]/25 active:scale-98 cursor-pointer whitespace-nowrap"
             >
-              <Zap className="w-4 h-4 text-white" />
-              <span>Buy Now (Express)</span>
+              <Zap className="w-4 h-4 text-white shrink-0" />
+              <span>Buy Now</span>
             </button>
           </div>
 
@@ -504,7 +496,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
               placeholder="Enter 6-digit Pincode (e.g. 695609)"
               value={pincode}
               onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-              className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0097F3]/30"
+              className="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0097F3]/30"
             />
             <button
               type="submit"
@@ -549,42 +541,6 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
             </ul>
           </div>
         )}
-      </div>
-
-      {/* 3. Sticky Mobile Purchase Bar (For smaller devices) */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-lg safe-bottom">
-        <div className="min-w-0">
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-base font-black text-slate-950">{formatINR(product.price)}</span>
-            {savings > 0 && (
-              <span className="text-[10px] text-slate-400 line-through">{formatINR(product.mrp)}</span>
-            )}
-          </div>
-          <span className="text-[10px] font-bold text-[#0097F3] uppercase tracking-wider block truncate">
-            {product.stock > 0 ? 'In Stock • Trivandrum Store' : 'Out of Stock'}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            className="px-3.5 py-2 min-h-[40px] rounded-xl bg-[#EBF6FC] text-[#0097F3] border border-[#0097F3]/40 font-bold text-xs flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
-            aria-label="Add to cart"
-          >
-            <ShoppingCart className="w-3.5 h-3.5" />
-            <span>Add</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleBuyNow}
-            className="px-4 py-2 min-h-[40px] rounded-xl bg-[#0097F3] hover:bg-[#0084D6] text-white font-bold text-xs shadow-sm active:scale-95 transition-all flex items-center gap-1 cursor-pointer"
-            aria-label="Buy now"
-          >
-            <Zap className="w-3.5 h-3.5 text-white" />
-            <span>Buy Now</span>
-          </button>
-        </div>
       </div>
     </div>
   );

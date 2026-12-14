@@ -145,7 +145,7 @@ export default function FrequentlyBoughtTogether({ currentProduct }: FrequentlyB
         </div>
 
         {/* Price and Add Bundle Button */}
-        <div className="text-center lg:text-right shrink-0 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-brand-border lg:pl-6 space-y-2">
+        <div className="w-full lg:w-auto text-center lg:text-right shrink-0 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-brand-border lg:pl-6 space-y-2.5">
           <div>
             <span className="text-[11px] text-slate-500 block">Total Bundle Price</span>
             <span className="text-xl sm:text-2xl font-black text-black font-display">

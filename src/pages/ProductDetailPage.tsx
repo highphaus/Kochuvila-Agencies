@@ -120,7 +120,7 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div className="bg-[#f8fbfe] min-h-screen pt-4 sm:pt-6 pb-28 lg:pb-12">
+    <div className="bg-[#f8fbfe] min-h-screen pt-4 sm:pt-6 pb-10 lg:pb-12">
       <div className="max-w-7xl mx-auto px-3 sm:px-6">
         {/* Breadcrumb Navigation */}
         <nav className="flex items-center gap-1.5 text-xs text-slate-500 mb-6 overflow-x-auto whitespace-nowrap scrollbar-none py-1">
@@ -203,11 +203,10 @@ export default function ProductDetailPage() {
         {/* Frequently Bought Together (Amazon Bundle Pattern) */}
         <FrequentlyBoughtTogether currentProduct={product} />
 
-        {/* Customer Reviews & Rating Distribution (Amazon/Flipkart Pattern) */}
+        {/* Customer Reviews & Rating Distribution */}
         <ProductReviews
+          productId={product._id}
           productName={product.name}
-          initialRating={product.rating}
-          initialCount={product.reviewCount}
         />
 
         {/* Related Products - Horizontal swipeable without buttons */}
