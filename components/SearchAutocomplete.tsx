@@ -167,8 +167,11 @@ export default function SearchAutocomplete({
   return (
     <div ref={containerRef} className={`relative w-full ${isMobile ? '' : 'max-w-xl mx-auto'}`}>
       {/* Search Input Box */}
-      <form onSubmit={handleSubmit} className="relative flex items-center">
-        <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+      <form
+        onSubmit={handleSubmit}
+        className="relative flex items-stretch w-full rounded-full overflow-hidden bg-[#f4f9fd] border border-brand-border focus-within:ring-2 focus-within:ring-brand-primary/30 focus-within:border-brand-primary transition-all"
+      >
+        <div className="pl-3.5 sm:pl-4 flex items-center text-slate-400 pointer-events-none shrink-0">
           <Search className="w-4 h-4 text-brand-primary" />
         </div>
 
@@ -184,7 +187,7 @@ export default function SearchAutocomplete({
             setIsOpen(true);
           }}
           placeholder="Search appliances, furniture and more"
-          className="w-full min-w-0 bg-[#f4f9fd] border border-brand-border text-slate-900 text-xs sm:text-sm rounded-full pl-10 pr-24 py-2 sm:py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-primary/30 focus:border-brand-primary transition-all placeholder:text-[11px] sm:placeholder:text-[12px] placeholder:text-slate-400 placeholder:font-normal placeholder:tracking-tight font-medium"
+          className="flex-1 min-w-0 bg-transparent border-0 text-slate-900 text-xs sm:text-sm pl-2.5 pr-2 py-2.5 sm:py-3 focus:outline-none placeholder:text-[11px] sm:placeholder:text-[12px] placeholder:text-slate-400 placeholder:font-normal placeholder:tracking-tight font-medium"
         />
 
         {query && (
@@ -194,8 +197,9 @@ export default function SearchAutocomplete({
               setQuery('');
               inputRef.current?.focus();
             }}
-            className="absolute right-20 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-full"
+            className="px-2 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer shrink-0"
             title="Clear search"
+            aria-label="Clear search"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -203,7 +207,7 @@ export default function SearchAutocomplete({
 
         <button
           type="submit"
-          className="absolute right-1.5 top-1.5 bottom-1.5 px-4 bg-brand-primary hover:bg-brand-deepBlue text-white text-xs font-bold rounded-full transition-colors shadow-xs flex items-center gap-1"
+          className="px-4 sm:px-6 bg-brand-primary hover:bg-brand-deepBlue text-white text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
         >
           <span>Search</span>
         </button>
